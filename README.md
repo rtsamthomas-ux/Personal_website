@@ -2,7 +2,7 @@
 
 A personal portfolio built with plain HTML, CSS and JavaScript. It opens with a scroll-driven intro, turns a year of GitHub commits into a star map, and shows my LeetCode progress and selected projects.
 
-**Live site:** https://rtsamthomas-ux.github.io
+**Live site:** (https://knowaboutme-beta.vercel.app/)
 
 ## What's inside
 
