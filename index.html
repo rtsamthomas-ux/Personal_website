@@ -6,112 +6,179 @@
 <meta name="theme-color" content="#0b1026">
 <meta name="description" content="Sam Thomas R T, CSE student, curious builder and problem solver at VIT Chennai.">
 <meta property="og:title" content="Sam Thomas R T: Curious by code">
-<meta property="og:description" content="Projects, and a year of GitHub commits drawn as a star map.">
+<meta property="og:description" content="Projects in orbit, a year of GitHub commits drawn as a star map, and a route through what I'm learning.">
 <title>Sam Thomas R T: Curious by code</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Chakra+Petch:wght@400;500;600&family=Major+Mono+Display&display=swap" rel="stylesheet">
 <script>document.documentElement.className='js'</script>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-<div class="bg" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+<body class="is-loading">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- loader: a ring that fills with real loading progress. When it is full, a start button appears; pressing it
+     is the click browsers need before they allow sound, then the loader opens like an aperture -->
+<div class="loader" id="loader">
+  <div class="ld-core" aria-hidden="true">
+    <canvas class="ld-ring" id="ld-c"></canvas>
+    <p class="ld-n"><span id="ld-n">000</span></p>
+  </div>
+  <div class="ld-go" id="ld-go">
+    <p class="ld-ready mono"><span>//</span> ready. turn your sound up</p>
+    <button class="btn ld-btn" id="ld-enter" type="button" data-cursor="RUN"><span class="ld-eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span class="roll" data-t="Run sam.exe">Run sam.exe</span><i aria-hidden="true">&#8600;</i></button>
+    <button class="ld-quiet" id="ld-quiet" type="button" data-nosound data-cursor="QUIET">enter without sound</button>
+  </div>
+  <ol class="ld-log mono" id="ld-log" aria-hidden="true"></ol>
+  <p class="ld-name" aria-hidden="true">sam thomas <em>r t</em></p>
+</div>
+
+<canvas class="fluid" id="fluid" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 <div class="bar" aria-hidden="true"><i></i></div>
-<div class="cur" aria-hidden="true"><canvas class="trail"></canvas><div class="dot"></div><div class="ring"><b></b></div></div>
+<div class="cur" aria-hidden="true"><canvas class="trail"></canvas><div class="c-box"><i></i><i></i><i></i><i></i></div><b class="c-tag"></b><div class="c-dot"></div><span class="c-xy"></span></div>
 
 <header class="top">
-  <a class="mark" href="#home" aria-label="Sam Thomas, home">Sam Thomas <span>R T</span></a>
-  <nav aria-label="Main"><a href="#about">About</a><a href="#sky">Commit sky</a><a href="#leet">LeetCode</a><a href="#work">Work</a><a href="#connect">Connect</a></nav>
-  <span class="mono hide-s" id="clock"></span>
+  <a class="mark" href="#home" aria-label="Sam Thomas, home" data-magnet>Sam Thomas <span>R T</span></a>
+  <nav aria-label="Main"><span class="nav-pill" aria-hidden="true"></span><a href="#about">About</a><a href="#leet">LeetCode</a><a href="#sky">Commit sky</a><a href="#work">Repos</a><a href="#connect">Connect</a></nav>
+  <div class="top-r">
+    <button class="snd" type="button" aria-label="Sound" aria-pressed="false" data-cursor="sound"><span class="snd-b" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="snd-t">sound</span></button>
+    <span class="mono hide-s" id="clock"></span>
+  </div>
 </header>
 
-<main>
+<main id="main">
+<!-- scroll intro: a line of code types out, shatters into a tunnel of glyphs, swirls into a galaxy,
+     settles into my name, then the camera dives through the O -->
 <section class="intro" id="intro" aria-label="Intro">
-  <div class="stage">
-    <canvas id="intro-c" aria-hidden="true"></canvas>
-    <p class="in-msg" id="in-msg">Scroll to enter</p>
-    <p class="mono in-pct" aria-hidden="true"><span id="in-n">000</span>%</p>
-    <a class="mono in-skip" href="#home" data-cursor="SKIP">Skip intro</a>
+  <div class="in-stage">
+    <canvas id="in-c" aria-hidden="true"></canvas>
+    <p class="in-cap" id="in-cap">scroll to compile</p>
+    <div class="in-meta mono" aria-hidden="true"><span id="in-step">01 / 06</span><span class="in-bar"><i id="in-bar"></i></span><span id="in-n">000</span></div>
+    <a class="in-skip mono" href="#home" data-cursor="skip">skip intro</a>
+    <p class="in-hint mono" aria-hidden="true"><i></i>scroll</p>
   </div>
 </section>
 <section class="hero" id="home">
   <p class="mono hero-tag">VIT Chennai, B.Tech CSE</p>
-  <h1 aria-label="Curious by code. Driven by logic."><span class="ln" data-split>Curious by</span><span class="ln" data-split>code.</span><span class="ln out" data-split>Driven by logic.</span></h1>
+  <div class="name-wrap">
+    <canvas id="name-c" aria-hidden="true"></canvas>
+    <p class="name-fb" aria-hidden="true">SAM THOMAS</p>
+  </div>
+  <h1><span class="sr">Sam Thomas R T. </span><span class="ln"><span>Curious by code.</span></span> <span class="ln"><em>Driven by logic.</em></span></h1>
   <div class="hero-foot">
     <p>A curious mind, a growing toolkit, and a habit of following good questions all the way into working ideas.</p>
-    <a class="btn" href="#sky" data-magnet data-cursor="GO">See my year in commits</a>
+    <a class="btn" href="#work" data-magnet data-cursor="GO"><span class="roll" data-t="See my repos in orbit">See my repos in orbit</span><i aria-hidden="true">↘</i></a>
   </div>
-  <a class="cue mono" href="#about">Scroll</a>
+  <div class="floaters" aria-hidden="true">
+    <div class="fl" data-depth="18" style="--x:78%;--y:16%"><b>89</b><span>LeetCode problems solved</span></div>
+    <div class="fl" data-depth="30" style="--x:83%;--y:38%"><b>IEEE</b><span>RAS and Student Branch, software</span></div>
+    <div class="fl" data-depth="12" style="--x:79%;--y:62%"><b>10</b><span>public projects on GitHub</span></div>
+  </div>
+  <a class="cue mono" href="#about"><span>Scroll</span><i></i></a>
 </section>
 
-<section class="sec about" id="about">
-  <h2 class="reveal">Early in the journey.<br>All in on the process.</h2>
-  <div class="about-b reveal">
-    <p>I’m pursuing a B.Tech in Computer Science and Engineering (Core) at VIT Chennai. I’m drawn to the moment a tricky problem starts to make sense, and to the satisfaction of building something useful from that understanding.</p>
-    <p>Outside class, I contribute to software development with the IEEE Robotics and Automation Society student chapter and the technical department of the IEEE Student Branch at VIT Chennai. I’ve also helped organize a campus hackathon and taken part in a build-focused AI hackathon.</p>
-    <p>My LeetCode profile shows 89 Python problems solved, with a growing focus on arrays, strings, and hash tables.</p>
-    <ul class="chips" aria-label="Toolbox"><li>Python</li><li>MySQL</li><li>SQL</li><li>TypeScript</li><li>JavaScript</li><li>HTML</li></ul>
-  </div>
-</section>
+<!-- the route: on wide screens these panels sit on a 2 by 2 map and scrolling flies right, down, then left -->
+<section class="route" id="route" aria-label="About, LeetCode and commits">
+  <div class="route-view">
+    <div class="plane" id="plane">
+      <svg class="route-line" id="route-line" aria-hidden="true"><path class="rl-base"/><path class="rl-done"/><circle class="rl-comet" r="5"/></svg>
 
-<section class="sec sky" id="sky" aria-labelledby="sky-h">
-  <div class="sky-head reveal">
-    <h2 id="sky-h">My year in commits,<br>drawn as a sky.</h2>
-    <p>Each ring is a weekday and the circle is the last 12 months. Every day I shipped code becomes a star, and the stars join up in the order they happened. Move over it, click to send a ripple, press Space to replay the year.</p>
-  </div>
-  <div class="sky-wrap reveal">
-    <canvas id="orrery" role="img" aria-label="Radial map of my GitHub contributions over the last year" data-cursor="PING"></canvas>
-    <div class="o-center" aria-live="polite"><strong id="o-big">0</strong><span id="o-sub">contributions in the last 12 months</span></div>
-  </div>
-  <div class="hud reveal">
-    <dl><div><dt>Active days</dt><dd id="s-act">0</dd></div><div><dt>Best day</dt><dd id="s-best">0</dd></div><div><dt>Longest streak</dt><dd id="s-str">0</dd></div></dl>
-    <div class="hud-r"><button class="btn sm" id="o-replay" type="button" data-cursor="PLAY">Replay the year <kbd>Space</kbd></button><span class="mono" id="o-src">Snapshot data</span></div>
-  </div>
-</section>
+      <article class="panel" id="about" data-cell="0,0" aria-labelledby="about-h">
+        <div class="pc about">
+          <p class="mono kicker">01 · About</p>
+          <h2 id="about-h" data-lines>Early in the journey.<br><em>All in on the process.</em></h2>
+          <div class="cols">
+            <p>I’m pursuing a B.Tech in Computer Science and Engineering (Core) at VIT Chennai. I’m drawn to the moment a tricky problem starts to make sense, and to the satisfaction of building something useful from that understanding.</p>
+            <p>My LeetCode profile shows 89 Python problems solved, with a growing focus on arrays, strings, and hash tables. Scroll on and the page takes you there.</p>
+          </div>
+        </div>
+      </article>
 
-<section class="sec leet" id="leet" aria-labelledby="leet-h">
-  <div class="sky-head reveal">
-    <h2 id="leet-h">89 problems in,<br>one level at a time.</h2>
-    <p>A snapshot of my LeetCode profile on 7 December 2026: all Python, mostly Easy, with my first Medium and Hard solves already in. Each tile is one solved problem. Hover to feel the wave, click to send one.</p>
-  </div>
-  <div class="leet-grid reveal">
-    <div class="wall" id="wall" role="img" aria-label="89 solved problems: 81 Easy, 7 Medium, 1 Hard"></div>
-    <div>
-      <dl class="lstats"><div><dt>Solved</dt><dd data-n="89">0</dd></div><div><dt>Active days</dt><dd data-n="16">0</dd></div><div><dt>Best streak</dt><dd data-n="5">0</dd></div><div><dt>Submissions, past year</dt><dd data-n="157">0</dd></div></dl>
-      <ul class="diff" aria-label="Share of solves by difficulty"><li class="e"><span>Easy</span><b>81</b><i style="--w:91%"></i></li><li class="m"><span>Medium</span><b>7</b><i style="--w:8%"></i></li><li class="h"><span>Hard</span><b>1</b><i style="--w:1%"></i></li></ul>
+      <article class="panel" id="beyond" data-cell="1,0" aria-labelledby="beyond-h">
+        <div class="pc">
+          <p class="mono kicker">02 · Outside class</p>
+          <h2 id="beyond-h" data-lines>Building with<br><em>people, not just code.</em></h2>
+          <ul class="acts">
+            <li><b>IEEE RAS student chapter</b><span>Software development for the Robotics and Automation Society at VIT Chennai.</span></li>
+            <li><b>IEEE Student Branch</b><span>Part of the technical department.</span></li>
+            <li><b>Hackathons</b><span>Helped organize a campus hackathon and took part in a build-focused AI hackathon.</span></li>
+          </ul>
+          <ul class="chips" aria-label="Toolbox"><li>Python</li><li>MySQL</li><li>SQL</li><li>TypeScript</li><li>JavaScript</li><li>HTML</li></ul>
+        </div>
+      </article>
+
+      <article class="panel" id="leet" data-cell="1,1" aria-labelledby="leet-h">
+        <div class="pc leet">
+          <div class="leet-head">
+            <p class="mono kicker">03 · LeetCode</p>
+            <h2 id="leet-h" data-lines>89 problems in,<br><em>one level at a time.</em></h2>
+            <p class="sub">A snapshot from 7 December 2026: all Python, mostly Easy, with my first Medium and Hard solves already in. Each tile is one solved problem. Hover to feel the wave, click to send one.</p>
+          </div>
+          <div class="leet-grid">
+            <div class="wall" id="wall" role="img" aria-label="89 solved problems: 81 Easy, 7 Medium, 1 Hard"></div>
+            <div>
+              <dl class="lstats"><div><dt>Solved</dt><dd data-n="89">0</dd></div><div><dt>Active days</dt><dd data-n="16">0</dd></div><div><dt>Best streak</dt><dd data-n="5">0</dd></div><div><dt>Submissions, past year</dt><dd data-n="157">0</dd></div></dl>
+              <ul class="diff" aria-label="Share of solves by difficulty"><li class="e"><span>Easy</span><b>81</b><i style="--w:91%"></i></li><li class="m"><span>Medium</span><b>7</b><i style="--w:8%"></i></li><li class="h"><span>Hard</span><b>1</b><i style="--w:1%"></i></li></ul>
+              <a class="link" href="https://leetcode.com/u/sam_thomas_08/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="roll" data-t="Open my LeetCode profile">Open my LeetCode profile</span> ↗</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="sky" data-cell="0,1" aria-labelledby="sky-h">
+        <div class="pc sky">
+          <div class="sky-head">
+            <p class="mono kicker">04 · Commit sky</p>
+            <h2 id="sky-h" data-lines>My year in commits,<br><em>drawn as a sky.</em></h2>
+            <p class="sub">Each ring is a weekday and the circle is the last 12 months. Every day I shipped code becomes a star, joined in the order they happened. Move over it, click to send a ripple, press Space to replay the year.</p>
+            <dl class="hud"><div><dt>Active days</dt><dd id="s-act">0</dd></div><div><dt>Best day</dt><dd id="s-best">0</dd></div><div><dt>Longest streak</dt><dd id="s-str">0</dd></div></dl>
+            <div class="hud-r"><button class="btn sm" id="o-replay" type="button" data-cursor="PLAY"><span class="roll" data-t="Replay the year">Replay the year</span> <kbd>Space</kbd></button><span class="mono" id="o-src">Snapshot data</span></div>
+          </div>
+          <div class="sky-wrap">
+            <canvas id="orrery" role="img" aria-label="Radial map of my GitHub contributions over the last year" data-cursor="PING"></canvas>
+            <div class="o-center" aria-live="polite"><strong id="o-big">0</strong><span id="o-sub">contributions in the last 12 months</span></div>
+          </div>
+        </div>
+      </article>
     </div>
+    <ol class="minimap" id="minimap" aria-label="Jump to a part of the route"></ol>
   </div>
-  <div class="strengths reveal">
-    <article><h3>A steady habit</h3><p>16 active days and a best streak of 5 days, with new solves added in the days before this snapshot.</p></article>
-    <article><h3>Hash tables and strings</h3><p>My latest accepted solutions are Unique Number of Occurrences, Valid Anagram, and First Unique Character in a String.</p></article>
-    <article><h3>Room to climb</h3><p>Easy problems are 91% of my solves, so Medium problems are the next level I’m working toward.</p></article>
-  </div>
-  <a class="all reveal" href="https://leetcode.com/u/sam_thomas_08/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">Open my LeetCode profile ↗</a>
 </section>
 
-<section class="sec work" id="work">
-  <div class="work-head reveal"><h2>Ideas, made tangible.</h2>
-    <div class="filters" role="group" aria-label="Filter projects"><button class="on" type="button" data-f="all" aria-pressed="true">Everything <i></i></button><button type="button" data-f="systems" aria-pressed="false">Systems <i></i></button><button type="button" data-f="web" aria-pressed="false">Web apps <i></i></button><button type="button" data-f="python" aria-pressed="false">Python <i></i></button></div></div>
-  <div class="rows">
-    <article class="row reveal" data-cat="systems"><a href="https://github.com/rtsamthomas-ux/ras-vitc-ai" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="ix">01</span><h3>RAS-VITC Intelligence</h3><span class="lang">JavaScript</span><span class="go">↗</span><div class="more"><p>A chapter knowledge assistant that retrieves evidence from curated public sources, answers with numbered citations, and refuses questions it cannot verify. Includes hybrid search, API fallback, rate limiting, and a 41-question retrieval evaluation.</p><ul class="chips"><li>RAG</li><li>Gemini API</li><li>Source citations</li><li>Evaluation</li></ul></div></a></article>
-    <article class="row reveal" data-cat="systems"><a href="https://github.com/rtsamthomas-ux/Clean-Grid" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="ix">02</span><h3>Clean Grid</h3><span class="lang">React, Leaflet</span><span class="go">↗</span><div class="more"><p>An interactive Chennai mobility prototype that maps metro routes, congestion hotspots, commuter choices, and delivery clusters using predefined and simulated data. It explores how multimodal travel and logistics could be coordinated.</p><ul class="chips"><li>Smart city</li><li>Mapping</li><li>Hackathon</li></ul></div></a></article>
-    <article class="row reveal" data-cat="python"><a href="https://github.com/rtsamthomas-ux/AUTOMOTIVE-PARTS-LOGISTICS" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="ix">03</span><h3>Automotive Parts Logistics</h3><span class="lang">Python, MySQL</span><span class="go">↗</span><div class="more"><p>A console-based ordering prototype for a parts business, connecting customer records, a parts catalogue, vehicle-aware pricing, orders, and payment records to MySQL. An educational prototype; the README notes security and schema improvements still needed.</p><ul class="chips"><li>Relational data</li><li>Workflow design</li></ul></div></a></article>
-    <article class="row reveal" data-cat="web"><a href="https://github.com/rtsamthomas-ux/Habit_Harbor---Daily_Planner_and_Habit_Tracker" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="ix">04</span><h3>Habit Harbor</h3><span class="lang">TypeScript</span><span class="go">↗</span><div class="more"><p>An offline-ready, local-first planner for habits, goals, diary notes, and weekly progress, built around consistent daily routines.</p><ul class="chips"><li>Local-first</li><li>Daily planning</li></ul></div></a></article>
-    <article class="row reveal" data-cat="python"><a href="https://github.com/rtsamthomas-ux/AGRO-BASED-INDUSTRIAL-MANAGEMENT" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="ix">05</span><h3>Agro-Based Industrial Management</h3><span class="lang">Python</span><span class="go">↗</span><div class="more"><p>A role-based agricultural industry management concept with workflows for customers, workers, and administrators.</p><ul class="chips"><li>Role-based workflows</li></ul></div></a></article>
+<section class="orbit-sec" id="work" aria-labelledby="work-h">
+  <div class="o-head">
+    <p class="mono kicker">05 · Repos</p>
+    <h2 id="work-h" data-lines>Every repo,<br><em>in orbit.</em></h2>
+    <p class="sub">Each planet is one of my public GitHub projects, and the moons circling it are its key ideas. Drag to spin the system, pick a planet to fly in.</p>
   </div>
-  <a class="all reveal" href="https://github.com/rtsamthomas-ux?tab=repositories" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">Browse all repositories on GitHub ↗</a>
+  <div class="orbit" id="orbit">
+    <svg class="o-rings" id="o-rings" aria-hidden="true"></svg>
+    <div class="sun" aria-hidden="true"><span>rtsamthomas-ux</span></div>
+    <div class="o-bodies" id="o-bodies" role="list" aria-label="Repositories"></div>
+    <aside class="o-panel" id="o-panel" aria-live="polite" hidden>
+      <button class="o-close" type="button" aria-label="Back to the whole system" data-cursor="BACK">×</button>
+      <p class="mono" id="op-lang"></p>
+      <h3 id="op-name"></h3>
+      <p id="op-desc"></p>
+      <ul id="op-points"></ul>
+      <a class="btn sm" id="op-link" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="roll" data-t="Open on GitHub">Open on GitHub</span> ↗</a>
+    </aside>
+  </div>
+  <p class="o-legend" id="o-legend"></p>
 </section>
 
-<section class="sec connect" id="connect">
-  <h2 class="reveal">Have an idea?<br>Let’s think it through.</h2>
-  <div class="cl reveal">
-    <a href="#connect" data-u="samthomas.r2026" data-d="vitstudent.ac.in" data-cursor="MAIL">Email <small>Say hello</small><i>↗</i></a>
-    <a href="https://github.com/rtsamthomas-ux" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">GitHub <small>Explore the code</small><i>↗</i></a>
-    <a href="https://www.linkedin.com/in/sam-thomas-r-t-6186a1424/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">LinkedIn <small>Connect professionally</small><i>↗</i></a>
-    <a href="https://leetcode.com/u/sam_thomas_08/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">LeetCode <small>Problem-solving profile</small><i>↗</i></a>
+<section class="connect" id="connect" aria-labelledby="connect-h">
+  <p class="mono kicker">06 · Connect</p>
+  <h2 id="connect-h" data-lines>Have an idea?<br><em>Let’s think it through.</em></h2>
+  <div class="cl">
+    <a href="#connect" data-u="samthomas.r2026" data-d="vitstudent.ac.in" data-cursor="MAIL"><span class="roll" data-t="Email">Email</span><small>Say hello</small><i>↗</i></a>
+    <a href="https://github.com/rtsamthomas-ux" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="roll" data-t="GitHub">GitHub</span><small>Explore the code</small><i>↗</i></a>
+    <a href="https://www.linkedin.com/in/sam-thomas-r-t-6186a1424/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="roll" data-t="LinkedIn">LinkedIn</span><small>Connect professionally</small><i>↗</i></a>
+    <a href="https://leetcode.com/u/sam_thomas_08/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><span class="roll" data-t="LeetCode">LeetCode</span><small>Problem-solving profile</small><i>↗</i></a>
   </div>
 </section>
 </main>

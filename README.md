@@ -6,18 +6,24 @@ A personal portfolio built with plain HTML, CSS and JavaScript. It opens with a 
 
 ## What's inside
 
-- **Scroll intro:** scattered points fall into rings, 31 of them light up, and you zoom through into the site.
-- **Commit sky:** my last 12 months of GitHub contributions drawn on a canvas. Each ring is a weekday and each active day is a star, joined in the order they happened. Hover to push the dots, click to send a ripple, press `Space` to replay the year, and use the arrow keys to step through active days.
-- **LeetCode section:** 89 tiles, one per solved problem, coloured by difficulty, with stats and a short note on strengths.
-- **Selected work:** a project list with category filters and hover details.
-- **Custom cursor:** a star trail, two orbiting satellites, labels on links, and a burst on click.
-- **Care for people:** responsive layout, keyboard focus styles, and reduced-motion support (the intro and animations switch off).
+- **Loader:** a ring of 0s and 1s that lights up with real loading progress (fonts, WebGL, data, page load). When it is full, a "Run sam.exe" button appears (or press Enter); pressing it switches sound on and the loader opens like an aperture. "Enter without sound" goes in silently.
+- **Scroll intro:** a line of code types out, shatters into a tunnel of glyphs, swirls into a galaxy, settles into my name, and the camera dives through the O. It is driven by scroll, so it also plays backwards.
+- **Code background:** a WebGL shader that draws the screen as a grid of characters, with falling streams of 0s and 1s, a soft green glow around the cursor that reveals real source code and fades behind it like a trail, and a ripple on every click. Falls back to a gradient without WebGL.
+- **Particle name:** "Sam Thomas" drawn in particles that burst out of the loader, dodge the cursor and drift apart as you scroll.
+- **The route:** on wide screens, About, Outside class, LeetCode and Commit sky sit on a 2 by 2 map. Scrolling flies the camera right, down, then left, pulling back mid-flight to show the route. A minimap jumps between panels. Phones and reduced-motion get a normal vertical page.
+- **Commit sky:** my last 12 months of GitHub contributions drawn on a canvas. Hover, click for a ripple, `Space` to replay, arrow keys to step through active days.
+- **LeetCode wall:** 89 tiles, one per solved problem, coloured by difficulty.
+- **Repos in orbit:** every public project is a planet and its key ideas are moons. Planets are born from the sun, leave comet tails, and a data beam links the sun to the one you hover. Drag to spin, pick a planet to fly in and read its details.
+- **Cursor and buttons:** a targeting reticle that snaps around anything clickable, live coordinates, a stardust tail of twinkling sparkles, magnetic buttons, labels that decode on hover and direction-aware fills.
+- **Sound:** every sound is synthesized live with the Web Audio API (no audio files), all in one scale so nothing clashes: a quiet drone that opens up as you scroll, ticks on hover, a tock on click, glassy tinkles from the sparkle tail, typing and whooshes in the intro, marimba notes on the LeetCode wall, sonar pings in the commit sky and a bell when you fly to a planet. It is on by default and starts on your first click, tap or key press (browsers block sound before that). The toggle in the header (bottom-right on phones) turns it off and remembers that choice.
+- **Colour roles:** green is code, amber is anything you do (cursor, clicks, buttons), violet and white are the calm background.
+- **Care for people:** responsive layout, keyboard focus styles, a skip link, and reduced-motion support.
 
 ## Tech
 
 - HTML, CSS and vanilla JavaScript. No framework and no build step.
-- Canvas 2D for the commit sky, the intro and the cursor.
-- Fonts: Manrope and DM Mono from Google Fonts.
+- WebGL for the background; Canvas 2D for the name, commit sky and cursor sparks; Web Audio for sound.
+- Fonts: Anybody (headings, a variable-width font), Chakra Petch (body) and Major Mono Display (labels) from Google Fonts.
 - Live contribution data comes from a public GitHub contributions API. If it can't be reached, the page falls back to a saved snapshot.
 
 ## Run it locally
@@ -35,7 +41,7 @@ Then visit http://localhost:8000.
 ```
 index.html            page content
 styles.css            design, layout, cursor and animation styles
-script.js             intro, commit sky, LeetCode wall, filters, cursor
+script.js             loader, code background, intro, particles, route, commit sky, LeetCode wall, orbit, cursor
 favicon.svg           site icon
 favicon-32.png        icon fallback
 apple-touch-icon.png  home-screen icon
