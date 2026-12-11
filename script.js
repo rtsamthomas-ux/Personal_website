@@ -32,7 +32,7 @@ addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(e.pointerType!==
    ========================================================= */
 const SFX=(()=>{
  const AC=window.AudioContext||window.webkitAudioContext,btn=$('.snd'),noop=()=>{};
- const api={boot:noop,off:noop,hover:noop,click:noop,sparkle:noop,key:noop,whoosh:noop,chord:noop,swell:noop,pass:noop,tile:noop,wave:noop,ping:noop,star:noop,fly:noop,back:noop,tick:noop,drive:noop};
+ const api={pt:'',boot:noop,off:noop,hover:noop,click:noop,sparkle:noop,key:noop,whoosh:noop,chord:noop,swell:noop,pass:noop,tile:noop,wave:noop,ping:noop,star:noop,fly:noop,back:noop,drive:noop};
  if(!AC){btn&&btn.remove();return api}
  // storage can be blocked (private modes, sandboxed frames), so every access is guarded
  const store={get(){try{return localStorage.getItem('sound')}catch(_){return null}},set(v){try{localStorage.setItem('sound',v)}catch(_){}}};
@@ -110,13 +110,17 @@ const SFX=(()=>{
   // the loader's start button: switch sound on, then a rising whoosh and a chord as the aperture opens
   boot(){want=true;store.set('1');start();const go=()=>{api.whoosh(true,1.5,.08);api.chord(1.2);tone(note(0,2),{type:'sine',g:.12,d:1.2,wet:.5,slide:.5})};ctx.state==='running'?go():ctx.resume().then(go)},
   off(){want=false;store.set('0');setLive(false)},
-  tick(){if(!ok()||!gate('n',120))return;tone(note(4,6),{g:.012,d:.05,wet:.4})},
   // 0..1: how open the drone filter is. Driven by scroll speed and by the intro
   drive(k){if(!ctx||!live)return;drF.frequency.setTargetAtTime(240+k*1500,ctx.currentTime,.25)}});
  // hover and click sounds for everything you can interact with
  let hov=null;
- document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('a,button,.pl,.chips li,[data-cursor]');if(el===hov)return;hov=el;if(el&&!el.matches('.t'))api.hover(e.clientX)},{passive:true});
- addEventListener('pointerdown',e=>{if(e.target.closest('.snd,#wall,.pl,#sky canvas,[data-nosound],#ld-enter'))return;api.click(e.clientX,!e.target.closest('a,button,[data-cursor]'))},{passive:true});
+ // Touch screens: every scroll starts with a finger landing on the glass, so touches make no sound by themselves.
+ // Only a real tap (the browser's 'click', which a scroll never produces) on a button, link or planet plays a tock.
+ // and the pointer coming back into the window is silent too: the first hover after re-entering makes no tick
+ let away=false;addEventListener('mouseout',e=>{if(!e.relatedTarget)away=true});
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest&&e.target.closest('a,button,.pl,.chips li,[data-cursor]');if(away){away=false;hov=el;return}if(el===hov)return;hov=el;if(el&&!el.matches('.t'))api.hover(e.clientX)},{passive:true});
+ addEventListener('pointerdown',e=>{api.pt=e.pointerType;if(e.pointerType==='touch'||e.target.closest('.snd,#wall,.pl,#sky canvas,[data-nosound],#ld-enter'))return;api.click(e.clientX,!e.target.closest('a,button,[data-cursor]'))},{capture:true,passive:true});
+ addEventListener('click',e=>{if(api.pt!=='touch'||e.target.closest('.snd,#wall,.pl,#sky canvas,[data-nosound],#ld-enter'))return;if(e.target.closest('a,button,[data-cursor]'))api.click(e.clientX,false)},{passive:true});
  // scroll speed opens the drone filter a little
  let sy=scrollY,sv=0;(function f(){const d=Math.abs(scrollY-sy);sy=scrollY;sv=sv*.9+d*.1;if(live&&!B.classList.contains('in-intro'))api.drive(Math.min(1,sv/60));requestAnimationFrame(f)})();
  return api;
@@ -268,14 +272,17 @@ const cursor=(()=>{
    for(let k=0;k<4;k++){const ac=r+k*TAU/4+TAU/8,at=r+(k+1)*TAU/4;tg.quadraticCurveTo(x+Math.cos(ac)*q,y+Math.sin(ac)*q,x+Math.cos(at)*s,y+Math.sin(at)*s)}tg.fill()};
   addEventListener('pointerdown',()=>{for(let i=0;i<16;i++){const a=i/16*TAU+Math.random()*.3,v=1.5+Math.random()*2.6;spark(px,py,Math.cos(a)*v,Math.sin(a)*v,i%2===0)}});
   (function f(){tg.clearRect(0,0,tw,th);tg.globalCompositeOperation='lighter';
-   const dx=px-lx,dy=py-ly,v=Math.hypot(dx,dy);lx=px;ly=py;
+   const dx=px-lx,dy=py-ly;let v=Math.hypot(dx,dy);lx=px;ly=py;
+   // a jump this big means the pointer left the window and came back (or a finger landed somewhere new):
+   // no streak across the screen, no sparkles and no sound
+   if(v>140){path.length=0;acc=0;v=0}
    path.unshift({x:px,y:py});if(path.length>14)path.pop();
    // comet streak: tapered segments, bright at the head
    if(v>.5||path.some(p=>p.x!==px||p.y!==py))for(let i=1;i<path.length;i++){const k=1-i/path.length;
     tg.strokeStyle=`rgba(255,${190+k*50|0},${90+k*130|0},${k*k*.55})`;tg.lineWidth=k*3.2;tg.lineCap='round';
     tg.beginPath();tg.moveTo(path[i-1].x,path[i-1].y);tg.lineTo(path[i].x,path[i].y);tg.stroke()}
    // shed sparkles along the way
-   if(v>2)SFX.sparkle(v,px);acc+=v;while(acc>7){acc-=7;const t=Math.random();spark(px-dx*t+(Math.random()-.5)*8,py-dy*t+(Math.random()-.5)*8,-dx*.04+(Math.random()-.5)*.7,-dy*.04+(Math.random()-.5)*.7+.15,Math.random()<.18)}
+   if(v>2&&aimed&&SFX.pt!=='touch')SFX.sparkle(v,px);acc+=v;while(acc>7){acc-=7;const t=Math.random();spark(px-dx*t+(Math.random()-.5)*8,py-dy*t+(Math.random()-.5)*8,-dx*.04+(Math.random()-.5)*.7,-dy*.04+(Math.random()-.5)*.7+.15,Math.random()<.18)}
    if(v<.5&&aimed&&++idle%22===0){const a=Math.random()*TAU,r=8+Math.random()*10;spark(px+Math.cos(a)*r,py+Math.sin(a)*r,0,-.15,false)}
    if(sp.length>140)sp.splice(0,sp.length-140);
    for(let i=sp.length-1;i>=0;i--){const p=sp[i];if(++p.l>p.m){sp.splice(i,1);continue}
@@ -477,7 +484,7 @@ route.addEventListener('focusin',e=>{if(!rOn)return;view.scrollLeft=view.scrollT
 const top=$('.top'),pill=$('.nav-pill'),navA=$$('nav a'),bar=$('.bar i');
 const navFor={about:'about',beyond:'about',leet:'leet',sky:'sky',work:'work',connect:'connect'};
 let lastY=scrollY,activeId='';
-function setPill(id){if(id===activeId)return;if(activeId&&id)SFX.tick();activeId=id;const a=navA.find(x=>x.getAttribute('href')==='#'+id);navA.forEach(x=>x.classList.toggle('on',x===a));
+function setPill(id){if(id===activeId)return;activeId=id;const a=navA.find(x=>x.getAttribute('href')==='#'+id);navA.forEach(x=>x.classList.toggle('on',x===a));
  if(a){pill.style.left=a.offsetLeft+'px';pill.style.width=a.offsetWidth+'px';pill.style.opacity=1}else pill.style.opacity=0}
 function where(){
  if(rOn){const rb=route.getBoundingClientRect();if(rb.top<=1&&rb.bottom>=innerHeight-1)return navFor[panels[curPanel].id]}
@@ -500,9 +507,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 const wall=$('#wall'),tiles=[];
 for(let i=0;i<89;i++){const t=document.createElement('i');t.className='t '+(i<81?'e':i<88?'m':'h');t.style.setProperty('--i',i);wall.append(t);tiles.push(t)}
 let wallHit=-1;
-wall.addEventListener('pointermove',e=>{const h=tiles.indexOf(e.target);if(h>=0&&h!==wallHit)SFX.tile(h,e.clientX);wallHit=h;if(RM)return;tiles.forEach(t=>{const r=t.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);t.style.scale=1+Math.max(0,1-d/120)*.6})});
+wall.addEventListener('pointermove',e=>{const h=tiles.indexOf(e.target);if(h>=0&&h!==wallHit&&e.pointerType!=='touch')SFX.tile(h,e.clientX);wallHit=h;if(RM)return;tiles.forEach(t=>{const r=t.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);t.style.scale=1+Math.max(0,1-d/120)*.6})});
 wall.addEventListener('pointerleave',()=>tiles.forEach(t=>t.style.scale=''));
-wall.addEventListener('pointerdown',e=>{const j=tiles.indexOf(e.target);if(j>=0)SFX.wave(j);if(j<0||RM)return;tiles.forEach((t,i)=>setTimeout(()=>{t.classList.add('pop');setTimeout(()=>t.classList.remove('pop'),320)},Math.hypot(i%10-j%10,(i/10|0)-(j/10|0))*70))});
+wall.addEventListener('click',e=>{const j=tiles.indexOf(e.target);if(j>=0&&SFX.pt==='touch')SFX.wave(j)});
+wall.addEventListener('pointerdown',e=>{const j=tiles.indexOf(e.target);if(j>=0&&e.pointerType!=='touch')SFX.wave(j);if(j<0||RM)return;tiles.forEach((t,i)=>setTimeout(()=>{t.classList.add('pop');setTimeout(()=>t.classList.remove('pop'),320)},Math.hypot(i%10-j%10,(i/10|0)-(j/10|0))*70))});
 new IntersectionObserver((es,o)=>es.forEach(x=>{if(!x.isIntersecting)return;o.unobserve(x.target);x.target.classList.add('in');$$('dd[data-n]',x.target).forEach(d=>{const T=+d.dataset.n;if(RM){d.textContent=T;return}let s;requestAnimationFrame(function f(ts){s=s??ts;const k=Math.min((ts-s)/1200,1);d.textContent=Math.round(T*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})})}),{threshold:.3}).observe($('.leet'));
 
 /* =========================================================
@@ -547,19 +555,21 @@ const skyReady=(()=>{
   if(play){const a=prog*TAU-Math.PI/2;
    if(g.createConicGradient){const cg=g.createConicGradient(a-.9,cx,cy);cg.addColorStop(0,`rgba(${A2},0)`);cg.addColorStop(.14,`rgba(${A2},.16)`);cg.addColorStop(.1401,`rgba(${A2},0)`);g.fillStyle=cg;g.beginPath();g.arc(cx,cy,R1+10,0,TAU);g.fill()}
    g.strokeStyle=`rgba(${A2},.85)`;g.lineWidth=1.5;g.beginPath();g.moveTo(cx+Math.cos(a)*R0*.7,cy+Math.sin(a)*R0*.7);g.lineTo(cx+Math.cos(a)*(R1+10),cy+Math.sin(a)*(R1+10));g.stroke();
-   big.textContent=lit;if(cur&&cur!==play.last){play.last=cur;sub.textContent=fmt(cur);if(cur.c)SFX.star(cur.c)}}
+   big.textContent=lit;if(cur&&cur!==play.last){play.last=cur;sub.textContent=fmt(cur);if(cur.c&&play.u)SFX.star(cur.c)}}
   raf=vis?requestAnimationFrame(draw):0}
- function replay(){if(RM){prog=1;return}prog=0;play=1;rip=null}
+ // user is true when you asked for the replay (button or Space); only then do the stars plink as they light up
+ function replay(user){if(RM){prog=1;return}prog=0;play={u:user===true||user instanceof Event};rip=null}
  function show(d){hov=d;if(play)return;if(d){big.textContent=d.c;scramble(sub,fmt(d))}else home()}
  function aim(e){const b=cv.getBoundingClientRect(),k=W/(b.width||W);mx=(e.clientX-b.left)*k;my=(e.clientY-b.top)*k;let best=null,bd=16;days.forEach(d=>{if(d.f||d.px==null)return;const q=Math.hypot(d.px-mx,d.py-my);if(q<bd){bd=q;best=d}});if(best!==hov)show(best)}
  cv.addEventListener('pointermove',aim);cv.addEventListener('pointerleave',()=>{mx=my=-999;show(null)});
- cv.addEventListener('pointerdown',e=>{aim(e);rip={x:mx,y:my,r:0};SFX.ping(e.clientX)});
+ cv.addEventListener('pointerdown',e=>{aim(e);rip={x:mx,y:my,r:0};if(e.pointerType!=='touch')SFX.ping(e.clientX)});
+ cv.addEventListener('click',e=>{if(SFX.pt==='touch')SFX.ping(e.clientX)});
  $('#o-replay').addEventListener('click',replay);
  addEventListener('keydown',e=>{if(!vis||/^(A|BUTTON|INPUT)$/.test(e.target.tagName)&&e.key===' ')return;
-  if(e.key===' '){e.preventDefault();replay()}
+  if(e.key===' '){e.preventDefault();replay(true)}
   else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&A.length){const i=A.indexOf(hov),k=e.key==='ArrowRight'?1:-1;show(A[(i<0?(k>0?0:A.length-1):i+k+A.length)%A.length])}});
  new ResizeObserver(size).observe(cv);size();stats();
- new IntersectionObserver(([x])=>{vis=x.isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(draw);if(vis&&first){first=0;setTimeout(replay,500)}},{threshold:.3}).observe(cv);
+ new IntersectionObserver(([x])=>{vis=x.isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(draw);if(vis&&first){first=0;setTimeout(()=>replay(false),500)}},{threshold:.3}).observe(cv);
  fetch('https://github-contributions-api.jogruber.de/v4/rtsamthomas-ux?y=last',{signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined}).then(r=>r.json()).then(j=>{
   const m=new Map((j.contributions||[]).map(x=>[x.date,x.count]));if(![...m.values()].some(v=>v>0))return;
   days.forEach(d=>d.c=m.get(d.iso)||0);stats();$('#o-src').textContent='Live from GitHub'}).catch(()=>{});
