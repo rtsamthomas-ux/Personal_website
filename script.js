@@ -3,8 +3,8 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const B=document.body,root=document.documentElement,TAU=Math.PI*2;
 // one palette for everything: the CSS custom properties are read here, so the canvases and the WebGL shader
-// follow the same colours as the page. (?theme=name previews another palette from styles.css.)
-const TH=(()=>{const q=new URLSearchParams(location.search).get('theme');if(q)root.dataset.theme=q;
+// follow the same colours as the page.
+const TH=(()=>{
  const cs=getComputedStyle(root),hex=n=>cs.getPropertyValue(n).trim();
  const rgb=n=>{let h=hex(n).replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
  return{hex,rgb:n=>rgb(n).join(','),vec:n=>'vec3('+rgb(n).map(v=>(v/255).toFixed(3)).join(',')+')'}})();
