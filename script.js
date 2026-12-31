@@ -537,7 +537,9 @@ const skyReady=(()=>{
   days.forEach(d=>{const a=d.fr*TAU-Math.PI/2,q=R0+(R1-R0)*d.r/6;d.a=a;d.x=W/2+Math.cos(a)*q;d.y=H/2+Math.sin(a)*q})}
  const A2='255,182,39',DU='190,200,255';
  function draw(ts){const dt=Math.min((ts-T0)/1e3||0,.05);T0=ts;const cx=W/2,cy=H/2,tm=ts/1e3;
-  if(play){prog+=dt/7;if(prog>=1){prog=1;play=0;home()}}
+  // the sweep races (about 1.2 s) through the empty months before the first commit, then slows (about 6 s)
+  // from just before it to today, so the replay spends its time where the stars are
+  if(play){const k0=A.length?clamp(A[0].fr-.03,0,.9):0;prog+=dt*(prog<k0?k0/1.2:(1-k0)/6);if(prog>=1){prog=1;play=0;home()}}
   if(rip){rip.r+=dt*540;if(rip.r>W*1.2)rip=null}
   g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle='rgba(160,175,255,.1)';
   for(let r=0;r<7;r++){g.beginPath();g.arc(cx,cy,R0+(R1-R0)*r/6,0,TAU);g.stroke()}
