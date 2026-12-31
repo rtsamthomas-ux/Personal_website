@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wdth,wght@75..100,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js';try{var t=localStorage.getItem('theme');if(t==='lime'||t==='oxide')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="is-loading">
@@ -48,6 +48,7 @@
   <a class="mark" href="#home" aria-label="Sam Thomas, home" data-magnet>Sam Thomas <span>R T</span></a>
   <nav aria-label="Main"><span class="nav-pill" aria-hidden="true"></span><a href="#about">About</a><a href="#leet">LeetCode</a><a href="#sky">Commit sky</a><a href="#work">Repos</a><a href="#connect">Connect</a></nav>
   <div class="top-r">
+    <button class="thm" type="button" aria-label="Change colour theme" data-cursor="theme"><i aria-hidden="true"></i></button>
     <button class="snd" type="button" aria-label="Sound" aria-pressed="false" data-cursor="sound"><span class="snd-b" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="snd-t">sound</span></button>
     <span class="mono hide-s" id="clock"></span>
   </div>

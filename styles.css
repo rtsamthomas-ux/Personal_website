@@ -11,6 +11,13 @@
  --l-js:#c98a12;--l-ts:#6b5ca5;--l-py:#1d6b47;--l-html:#d2461f;--l-md:#8a8a7c;
  --f:"Instrument Sans",system-ui,sans-serif;--s:Anybody,"Arial Black",system-ui,sans-serif;--m:"JetBrains Mono",ui-monospace,monospace;
  --e:cubic-bezier(.2,.8,.2,1);--io:cubic-bezier(.76,0,.24,1);--pad:clamp(1.1rem,4vw,3rem)}
+/* other palettes a visitor can pick with the theme button (remembered between visits) */
+[data-theme=lime]{--ink:#0e0f0d;--ink2:#141612;--glow:#1c2019;--panel:#1a1c18;--paper:#ecebe4;--soft:#b9bab0;--mut:#878980;--line:rgba(236,235,228,.12);
+ --amber:#ff6a3d;--on-act:#0e0f0d;--code:#b6f23c;--code2:#5fe0a0;--on-code:#0e0f0d;--mid:#f2b84b;--hard:#ff5c5c;--grain-blend:screen;
+ --l-js:#f2b84b;--l-ts:#7fd4c1;--l-py:#b6f23c;--l-html:#ff6a3d;--l-md:#8a8c82}
+[data-theme=oxide]{--ink:#161110;--ink2:#1d1614;--glow:#2a1c17;--panel:#231b18;--paper:#f3e8dc;--soft:#cdbfb2;--mut:#9a8b7f;--line:rgba(243,232,220,.12);
+ --amber:#7ee0c3;--on-act:#161110;--code:#e3894c;--code2:#f2c48d;--on-code:#161110;--mid:#e8b35a;--hard:#ff6b5e;--grain-blend:screen;
+ --l-js:#e8b35a;--l-ts:#c89bd6;--l-py:#7ee0c3;--l-html:#e3894c;--l-md:#9b8c80}
 *{box-sizing:border-box;margin:0}
 html{background:var(--ink);scroll-padding-top:80px}
 body{font:400 1.0625rem/1.65 var(--f);color:var(--paper);background:radial-gradient(120% 80% at 70% 0%,var(--glow),var(--ink) 60%) fixed;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -109,6 +116,13 @@ nav a.on{color:var(--ink)}
 .snd.on .snd-b i:nth-child(4){animation-duration:.9s;animation-delay:-.2s}.snd.on .snd-b i:nth-child(5){animation-duration:1.2s;animation-delay:-.8s}
 @keyframes eq{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
 /* on phones the header has no room, so the toggle floats in the bottom-right corner instead */
+/* theme button: a split dot showing the code and accent colours of the current palette */
+.thm{display:grid;place-items:center;width:2.1rem;height:2.1rem;border:1px solid var(--line);border-radius:99px;background:color-mix(in srgb,var(--ink) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .3s}
+.thm:hover,.thm:focus-visible{border-color:var(--amber)}
+.thm i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--code) 50%,var(--amber) 50%);box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--line);transition:rotate .5s var(--e)}
+.thm:hover i{rotate:180deg}
+html.theming *,html.theming *::before,html.theming *::after{transition:none!important}
+@media(max-width:620px){body>.thm{position:fixed;z-index:80;right:.9rem;bottom:calc(4rem + env(safe-area-inset-bottom));width:2.6rem;height:2.6rem;background:color-mix(in srgb,var(--ink) 85%,transparent)}}
 @media(max-width:620px){.loader.ready .ld-log{opacity:0;transition:opacity .4s}.in-meta{padding-right:3.2rem}body>.snd{position:fixed;z-index:80;right:.9rem;bottom:calc(.9rem + env(safe-area-inset-bottom));width:2.6rem;height:2.6rem;padding:0;justify-content:center;background:color-mix(in srgb,var(--ink) 85%,transparent)}.snd-t{display:none}}
 @media(prefers-reduced-motion:reduce){.snd.on .snd-b i{animation:none;transform:scaleY(.7)}}
 main,footer{position:relative;z-index:1}

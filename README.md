@@ -17,6 +17,7 @@ A personal portfolio built with plain HTML, CSS and JavaScript. It opens with a 
 - **Cursor and buttons:** a targeting reticle that snaps around anything clickable, live coordinates, magnetic buttons, labels that decode on hover and direction-aware fills.
 - **Sound:** every sound is synthesized live with the Web Audio API (no audio files) and kept small and quiet, like a well-made app: a soft tick on hover, a crisp click on buttons and links, key clicks and an airy sweep in the intro, soft mallet notes on the LeetCode wall, a sonar ping in the commit sky and a chime when you fly to a planet. Scrolling and clicks on empty space are silent. It is on by default and starts on your first click, tap or key press (browsers block sound before that). The toggle in the header (bottom-right on phones) turns it off and remembers that choice.
 - **Colour roles:** bone paper with ink text; forest green is code (the reveal under the cursor, commits, Easy problems), rust is anything you do (cursor, clicks, highlights), ink is for buttons and the active nav. All colours live in CSS custom properties, and the canvases and WebGL shader read them from there.
+- **Themes:** bone and forest by default; the round button in the header (bottom-right on phones) switches to graphite and lime or oxide and copper, and remembers the choice. The canvases and the WebGL background repaint live.
 - **Care for people:** responsive layout, keyboard focus styles, a skip link, and reduced-motion support.
 
 ## Tech

@@ -5,13 +5,24 @@ const B=document.body,root=document.documentElement,TAU=Math.PI*2;
 // one palette for everything: the CSS custom properties are read here, so the canvases and the WebGL shader
 // follow the same colours as the page.
 const TH=(()=>{
- const cs=getComputedStyle(root),hex=n=>cs.getPropertyValue(n).trim();
+ const hex=n=>getComputedStyle(root).getPropertyValue(n).trim();
  const rgb=n=>{let h=hex(n).replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
- return{hex,rgb:n=>rgb(n).join(','),vec:n=>'vec3('+rgb(n).map(v=>(v/255).toFixed(3)).join(',')+')'}})();
-const C={bg:TH.rgb('--ink'),fg:TH.rgb('--paper'),code:TH.rgb('--code'),act:TH.rgb('--amber'),
- fgH:TH.hex('--paper'),codeH:TH.hex('--code'),actH:TH.hex('--amber')};
+ return{hex,rgb:n=>rgb(n).join(','),vec:n=>rgb(n).map(v=>v/255)}})();
+// the current colours, refreshed whenever the theme changes; every canvas reads them on each frame
+const C={};const readTheme=()=>Object.assign(C,{fg:TH.rgb('--paper'),code:TH.rgb('--code'),act:TH.rgb('--amber'),
+ fgH:TH.hex('--paper'),codeH:TH.hex('--code'),actH:TH.hex('--amber'),
+ gl:[...TH.vec('--ink'),...TH.vec('--ink2'),...TH.vec('--paper'),...TH.vec('--code'),...TH.vec('--code2'),...TH.vec('--amber')]});readTheme();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 $('#year').textContent=new Date().getFullYear();
+// theme button: cycles forest (default) -> lime -> oxide, remembers the choice, and repaints canvases and the shader
+{const T=['forest','lime','oxide'],btn=$('.thm'),meta=$('meta[name=theme-color]'),store=v=>{try{localStorage.setItem('theme',v)}catch(_){}};
+ const cur=()=>root.dataset.theme||'forest',label=()=>{if(btn)btn.title='Theme: '+{forest:'bone and forest',lime:'graphite and lime',oxide:'oxide and copper'}[cur()]};
+ const apply=t=>{root.classList.add('theming');if(t==='forest')delete root.dataset.theme;else root.dataset.theme=t;store(t);
+  readTheme();if(meta)meta.content=TH.hex('--ink');dispatchEvent(new Event('themechange'));label();requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('theming')))};
+ if(btn){btn.addEventListener('click',()=>apply(T[(T.indexOf(cur())+1)%T.length]));label();
+  // phones: the header is full, so the button floats above the sound toggle
+  const mq=matchMedia('(max-width:620px)'),home=btn.parentNode,place=()=>mq.matches?B.append(btn):home.prepend(btn);place();mq.addEventListener?.('change',place)}
+ if(meta)meta.content=TH.hex('--ink')}
 {const hm=$('#home'),dp=()=>B.classList.toggle('deep',!!hm&&scrollY>hm.offsetTop+hm.offsetHeight*.6);addEventListener('scroll',dp,{passive:true});dp()}
 const clk=$('#clock'),tick=()=>clk.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' Chennai';tick();setInterval(tick,3e4);
 // email links: the address is put together here, so it never appears as page text
@@ -151,7 +162,7 @@ const fluidReady=(()=>{
  for(let y=6,i=0;y<1024;y+=25,i++){let x=-((i*137)%300),k=i;while(x<1024){const t=CODE[k%CODE.length];cg.fillText(t,x,y);x+=cg.measureText(t).width+34;k+=7}}
  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
  const FS=`precision mediump float;
-uniform vec2 R,M,K;uniform float T,S,KT,C,D,LS;uniform sampler2D A,X;uniform vec3 P[12];
+uniform vec2 R,M,K;uniform float T,S,KT,C,D,LS;uniform sampler2D A,X;uniform vec3 P[12],Q[6];
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
@@ -182,8 +193,8 @@ void main(){
  if(wave>.35)idx=10.+step(.5,h(cell+floor(T*20.)));
  float g=texture2D(A,vec2((idx+f.x)/16.,f.y)).r;
  // colours come from the page palette: background, text glyphs, code, and the accent for what you do
- vec3 pp=${TH.vec('--ink')},gp=${TH.vec('--paper')},co=${TH.vec('--code')},vm=${TH.vec('--amber')},tl=${TH.vec('--code2')};
- vec3 base=mix(pp,${TH.vec('--ink2')},smoothstep(.2,.9,v));
+ vec3 pp=Q[0],gp=Q[2],co=Q[3],vm=Q[5],tl=Q[4];
+ vec3 base=mix(pp,Q[1],smoothstep(.2,.9,v));
  vec3 col=mix(base,gp,g*(.025+.075*lvl));
  if(rain>.05)col=mix(base,co,g*(.05+rain*.16));   // falling code uses the code colour, like all code on the site
  col=mix(col,vm,g*wave*.6);col=mix(col,co,g*near*.05);   // the accent is kept for things you do: the click ripple
@@ -204,7 +215,7 @@ void main(){
  const tex=(img,unit,rep)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
   const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)};
  tex(at,0,false);tex(ct,1,true);
- const U={};['R','M','K','T','S','KT','C','D','A','X','LS'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));U.P=gl.getUniformLocation(pr,'P');
+ const U={};['R','M','K','T','S','KT','C','D','A','X','LS'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));U.P=gl.getUniformLocation(pr,'P');U.Q=gl.getUniformLocation(pr,'Q');
  gl.uniform1i(U.A,0);gl.uniform1i(U.X,1);
  let dp=1,mx=-1e4,my=-1e4,ls=0,lt=0,fn=0;const trail=[],PA=new Float32Array(36);
  const size=()=>{dp=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*dp);cv.height=Math.round(innerHeight*dp);gl.viewport(0,0,cv.width,cv.height)};
@@ -214,7 +225,7 @@ void main(){
    // drop a trail point every 24px of movement; each one fades out over ~1.1s
    const l=trail[0];if(!l||Math.hypot(mx-l.x,my-l.y)>24)trail.unshift({x:mx,y:my,z:.85});if(trail.length>11)trail.pop()}
   for(let i=trail.length-1;i>=0;i--){trail[i].z-=dt*.8;if(trail[i].z<=0)trail.splice(i,1)}
-  PA.fill(0);if(aimed){PA[0]=mx*dp;PA[1]=my*dp;PA[2]=1}trail.forEach((q,i)=>{PA[3+i*3]=q.x*dp;PA[4+i*3]=q.y*dp;PA[5+i*3]=q.z});gl.uniform3fv(U.P,PA);
+  PA.fill(0);if(aimed){PA[0]=mx*dp;PA[1]=my*dp;PA[2]=1}trail.forEach((q,i)=>{PA[3+i*3]=q.x*dp;PA[4+i*3]=q.y*dp;PA[5+i*3]=q.z});gl.uniform3fv(U.P,PA);gl.uniform3fv(U.Q,C.gl);
   gl.uniform2f(U.R,cv.width,cv.height);gl.uniform2f(U.M,mx*dp,my*dp);gl.uniform2f(U.K,clickX*dp,clickY*dp);
   gl.uniform1f(U.T,t);gl.uniform1f(U.KT,clickT);gl.uniform1f(U.S,scrollY*dp*.35);gl.uniform1f(U.C,Math.round((innerWidth<700?12:14)*dp));gl.uniform1f(U.D,dp);if(aimed&&(++fn&7)===0)overText=textUnder();const want=B.classList.contains('in-intro')?0:lensOn*(overText?.55:1);ls+=(want-ls)*.12;gl.uniform1f(U.LS,ls);
   gl.drawArrays(gl.TRIANGLES,0,3)};
@@ -319,7 +330,7 @@ const intro=(()=>{
  const MOB=innerWidth<700,N=MOB?1000:2200,LINE='const sam = new Developer("curious");',GLY='01{}<>/;=+*#()[]',NAME='SAM THOMAS';
  const CAPS=['scroll to compile','compiling one curious line','every idea starts as noise','logic gives it shape','hello, i am','entering the portfolio'];
  // each glyph is drawn once per colour, then stamped with drawImage: far cheaper than fillText for 1800 glyphs a frame
- const SZ=64,SP=new Map();
+ const SZ=64,SP=new Map();addEventListener('themechange',()=>SP.clear());
  const sprite=(c,am)=>{const k=c+am;let s=SP.get(k);if(s)return s;s=document.createElement('canvas');s.width=s.height=SZ;const x=s.getContext('2d');
   x.font=`400 ${SZ*.68}px "JetBrains Mono",ui-monospace,monospace`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=am===2?C.codeH:am?C.actH:C.fgH;x.fillText(c,SZ/2,SZ/2+2);SP.set(k,s);return s};
  const P=[];for(let i=0;i<N;i++)P.push({c:i<LINE.length?LINE[i]:GLY[i%GLY.length],am:i<LINE.length?2:Math.random()<.07?1:Math.random()<.08?2:0,   // the typed line and a few glyphs are green (code), a few amber (accent)
@@ -504,15 +515,14 @@ const skyReady=(()=>{
  // offsetWidth, not getBoundingClientRect: the route scales this canvas while flying, and the drawing must not shrink with it
  function size(){const dp=Math.min(devicePixelRatio||1,2);W=cv.offsetWidth;H=cv.offsetHeight;if(!W)return;cv.width=W*dp;cv.height=H*dp;g.setTransform(dp,0,0,dp,0,0);R1=Math.min(W,H)/2-34;R0=R1*.5;
   days.forEach(d=>{const a=d.fr*TAU-Math.PI/2,q=R0+(R1-R0)*d.r/6;d.a=a;d.x=W/2+Math.cos(a)*q;d.y=H/2+Math.sin(a)*q})}
- const A2=C.code,DU=C.fg;
  function draw(ts){const dt=Math.min((ts-T0)/1e3||0,.05);T0=ts;const cx=W/2,cy=H/2,tm=ts/1e3;
   // the sweep races (about 1.2 s) through the empty months before the first commit, then slows (about 6 s)
   // from just before it to today, so the replay spends its time where the stars are
   if(play){const k0=A.length?clamp(A[0].fr-.03,0,.9):0;prog+=dt*(prog<k0?k0/1.2:(1-k0)/6);if(prog>=1){prog=1;play=0;home()}}
   if(rip){rip.r+=dt*540;if(rip.r>W*1.2)rip=null}
-  g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle=`rgba(${DU},.07)`;
+  g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle=`rgba(${C.fg},.07)`;
   for(let r=0;r<7;r++){g.beginPath();g.arc(cx,cy,R0+(R1-R0)*r/6,0,TAU);g.stroke()}
-  g.font='500 10px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=`rgba(${DU},.45)`;g.strokeStyle=`rgba(${DU},.25)`;
+  g.font='500 10px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=`rgba(${C.fg},.45)`;g.strokeStyle=`rgba(${C.fg},.25)`;
   mon.forEach(m=>{const a=m.d.a,c=Math.cos(a),s=Math.sin(a);g.fillText(m.l.toUpperCase(),cx+c*(R1+22),cy+s*(R1+22));g.beginPath();g.moveTo(cx+c*(R1+6),cy+s*(R1+6));g.lineTo(cx+c*(R1+12),cy+s*(R1+12));g.stroke()});
   let lit=0,cur=null;
   // quiet days are tiny dots; the pointer gently pushes them aside
@@ -520,17 +530,17 @@ const skyReady=(()=>{
    let x=d.x,y=d.y,s=1.1,al=on?.18:.06;const dx=x-mx,dy=y-my,m=Math.hypot(dx,dy);
    if(m<100){const k=1-m/100;x+=dx/(m||1)*k*10;y+=dy/(m||1)*k*10;s+=k*1.2;al+=k*.3}
    if(rip){const w=Math.abs(Math.hypot(d.x-rip.x,d.y-rip.y)-rip.r);if(w<40){const k=1-w/40;s+=k*2;al+=k*.5}}
-   d.px=x;d.py=y;if(!d.c){g.fillStyle=`rgba(${DU},${Math.min(al,1)})`;g.beginPath();g.arc(x,y,s,0,TAU);g.fill()}});
+   d.px=x;d.py=y;if(!d.c){g.fillStyle=`rgba(${C.fg},${Math.min(al,1)})`;g.beginPath();g.arc(x,y,s,0,TAU);g.fill()}});
   // one thin line joins the active days in order
-  g.beginPath();let st=0;A.forEach(d=>{if(d.fr>prog)return;st?g.lineTo(d.px,d.py):g.moveTo(d.px,d.py);st=1});g.strokeStyle=`rgba(${A2},.3)`;g.lineWidth=1;g.stroke();
+  g.beginPath();let st=0;A.forEach(d=>{if(d.fr>prog)return;st?g.lineTo(d.px,d.py):g.moveTo(d.px,d.py);st=1});g.strokeStyle=`rgba(${C.code},.3)`;g.lineWidth=1;g.stroke();
   // active days: solid dots sized by commits (capped so busy weeks don't merge), each with a thin halo ring
   A.forEach(d=>{if(d.fr>prog)return;const fl=play?Math.max(0,1-(prog-d.fr)*9):0,h=hov===d,r=Math.min(2.2+Math.sqrt(d.c)*1.3,7.5)+fl*3;
    g.fillStyle=h?C.actH:C.codeH;g.beginPath();g.arc(d.px,d.py,r,0,TAU);g.fill();
-   g.strokeStyle=h?`rgba(${C.act},.6)`:`rgba(${A2},.28)`;g.beginPath();g.arc(d.px,d.py,r+3.5+(h?2:0),0,TAU);g.stroke();
-   if(fl>0){g.strokeStyle=`rgba(${A2},${fl*.8})`;g.beginPath();g.arc(d.px,d.py,r+(1-fl)*26,0,TAU);g.stroke()}});
+   g.strokeStyle=h?`rgba(${C.act},.6)`:`rgba(${C.code},.28)`;g.beginPath();g.arc(d.px,d.py,r+3.5+(h?2:0),0,TAU);g.stroke();
+   if(fl>0){g.strokeStyle=`rgba(${C.code},${fl*.8})`;g.beginPath();g.arc(d.px,d.py,r+(1-fl)*26,0,TAU);g.stroke()}});
   if(play){const a=prog*TAU-Math.PI/2;
-   if(g.createConicGradient){const cg=g.createConicGradient(a-.9,cx,cy);cg.addColorStop(0,`rgba(${A2},0)`);cg.addColorStop(.14,`rgba(${A2},.1)`);cg.addColorStop(.1401,`rgba(${A2},0)`);g.fillStyle=cg;g.beginPath();g.arc(cx,cy,R1+10,0,TAU);g.fill()}
-   g.strokeStyle=`rgba(${A2},.7)`;g.lineWidth=1;g.beginPath();g.moveTo(cx+Math.cos(a)*R0*.92,cy+Math.sin(a)*R0*.7);g.lineTo(cx+Math.cos(a)*(R1+10),cy+Math.sin(a)*(R1+10));g.stroke();
+   if(g.createConicGradient){const cg=g.createConicGradient(a-.9,cx,cy);cg.addColorStop(0,`rgba(${C.code},0)`);cg.addColorStop(.14,`rgba(${C.code},.1)`);cg.addColorStop(.1401,`rgba(${C.code},0)`);g.fillStyle=cg;g.beginPath();g.arc(cx,cy,R1+10,0,TAU);g.fill()}
+   g.strokeStyle=`rgba(${C.code},.7)`;g.lineWidth=1;g.beginPath();g.moveTo(cx+Math.cos(a)*R0*.92,cy+Math.sin(a)*R0*.7);g.lineTo(cx+Math.cos(a)*(R1+10),cy+Math.sin(a)*(R1+10));g.stroke();
    big.textContent=lit;if(cur&&cur!==play.last){play.last=cur;sub.textContent=fmt(cur);if(cur.c&&play.u)SFX.star(cur.c)}}
   raf=vis?requestAnimationFrame(draw):0}
  // user is true when you asked for the replay (button or Space); only then do the stars plink as they light up
@@ -556,7 +566,9 @@ const skyReady=(()=>{
    9. Repos in orbit. Planets are repos, moons are their key ideas.
       Positions are a circle squashed into an ellipse (a tilted orbit), with size, colour and opacity from depth (far planets fade into the paper).
    ========================================================= */
-const LANG={JavaScript:TH.hex('--l-js'),TypeScript:TH.hex('--l-ts'),Python:TH.hex('--l-py'),HTML:TH.hex('--l-html'),Markdown:TH.hex('--l-md')};
+// planet colours: CSS gets the variable itself (so it follows the theme), the canvas gets the current value
+const LV={JavaScript:'--l-js',TypeScript:'--l-ts',Python:'--l-py',HTML:'--l-html',Markdown:'--l-md'},LANG={};
+const readLang=()=>Object.keys(LV).forEach(k=>LANG[k]=TH.hex(LV[k]));readLang();addEventListener('themechange',readLang);
 const REPOS=[
  {n:'QuantumTwin',r:'Quantum-safe-twin-link',c:'HTML',l:'JavaScript, Three.js',big:1,d:'An industrial digital twin for quantum-safe communication: run BB84, B92 and E91 key distribution, add noise or an eavesdropper, and watch a security agent reroute keys. Built for the Quantum-Learn-A-Thon final round.',k:['3D plant twin','BB84, B92 and E91','Spots eavesdroppers by QBER','Trusted-node key relay','QRNG with statistical tests']},
  {n:'Agentic Circuit Lab',r:'quantum_learn_a_thon',c:'Python',l:'Python, Qiskit, JS',big:1,d:'A 3D lab where an AI agent plans, builds, simulates and fixes quantum circuits, with every answer checked by Qiskit. My Track 08 entry for the Quantum-Learn-A-Thon.',k:['Plan, simulate, refine','SWAP routing, fewer CNOTs','Qiskit and Aer cross-checks','QAOA for factory IoT channels','Gemini, then Grok, then rules']},
@@ -577,12 +589,12 @@ const orbitReady=(()=>{
  const inner=REPOS.filter(r=>r.big),outer=REPOS.filter(r=>!r.big);
  const B2=REPOS.map(r=>{const ring=r.big?0:1,list=ring?outer:inner,idx=list.indexOf(r);
   const el=document.createElement('button');el.type='button';el.className='pl'+(r.big?' big':'');el.setAttribute('role','listitem');el.dataset.cursor='FLY IN';
-  el.style.setProperty('--c',LANG[r.c]);el.style.setProperty('--sz',(r.big?52:38)+'px');
+  el.style.setProperty('--c',`var(${LV[r.c]})`);el.style.setProperty('--sz',(r.big?52:38)+'px');
   el.innerHTML='<span class="pl-dot"></span><span class="pl-name"></span>';$('.pl-name',el).textContent=r.n;el.setAttribute('aria-label',r.n+', '+r.l+'. Show details');
-  const moons=r.k.map((t,i)=>{const m=document.createElement('span');m.className='moon';m.style.setProperty('--c',LANG[r.c]);m.innerHTML='<i></i><span></span>';$('span',m).textContent=t;bodies.append(m);return{el:m,a0:i/r.k.length*TAU}});
+  const moons=r.k.map((t,i)=>{const m=document.createElement('span');m.className='moon';m.style.setProperty('--c',`var(${LV[r.c]})`);m.innerHTML='<i></i><span></span>';$('span',m).textContent=t;bodies.append(m);return{el:m,a0:i/r.k.length*TAU}});
   bodies.append(el);return{r,el,ring,a0:idx/list.length*TAU+(ring?.3:0),moons,sx:0,sy:0,z:0}});
  // legend
- const used=[...new Set(REPOS.map(r=>r.c))];$('#o-legend').innerHTML=used.map(c=>`<span style="--c:${LANG[c]}">${c}</span>`).join('');
+ const used=[...new Set(REPOS.map(r=>r.c))];$('#o-legend').innerHTML=used.map(c=>`<span style="--c:var(${LV[c]})">${c}</span>`).join('');
  // effects canvas under the planets: stars, comet tails, the sun's text ring, data beams, pulse rings
  const fx=document.createElement('canvas');fx.className='o-fx';fx.setAttribute('aria-hidden','true');box.prepend(fx);const fg=fx.getContext('2d');
  const ST=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),s:Math.random()<.12?2:1,a:.15+Math.random()*.5,w:.8+Math.random()*2.5,p:Math.random()*TAU}));
