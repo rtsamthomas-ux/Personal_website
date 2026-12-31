@@ -66,7 +66,6 @@ body.in-intro .fluid{opacity:.4}
    collapse into a text bar over words, and leave a trail of 0s and 1s ---------- */
 .cur{display:none}body.fine .cur{display:block}
 /* the cursor sits above everything, the loader (z 200) included, so you can always see where you are pointing */
-.trail{position:fixed;inset:0;z-index:298;pointer-events:none}
 .c-box,.c-dot,.c-tag,.c-xy{position:fixed;left:0;top:0;z-index:300;pointer-events:none;will-change:transform}
 .c-box{width:18px;height:18px}
 .c-box i{position:absolute;width:5px;height:5px;border:0 solid #fff;filter:drop-shadow(0 0 2px rgba(11,16,38,1)) drop-shadow(0 0 1px rgba(11,16,38,1));transition:border-color .3s,translate .35s var(--e)}

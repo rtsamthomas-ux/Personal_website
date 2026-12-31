@@ -259,38 +259,6 @@ const cursor=(()=>{
  const mags=$$('[data-magnet]');
  addEventListener('pointermove',()=>{if(RM)return;mags.forEach(m=>{const r=m.getBoundingClientRect(),dx=px-(r.left+r.width/2),dy=py-(r.top+r.height/2),near=Math.hypot(dx,dy)<Math.max(r.width,r.height)*.5+50;m.style.translate=near?`${dx*.25}px ${dy*.3}px`:''})},{passive:true});
  document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
- // stardust tail: a short glowing comet streak that tapers away behind the pointer, shedding tiny four-point
- // sparkles that twinkle, drift and burn out. Faster movement sheds more; at rest the cursor shimmers now and then.
- // Mostly warm white and amber like the cursor, with the odd mint spark that echoes the green code.
- if(!RM){const tc=$('.trail'),tg=tc.getContext('2d'),sp=[],path=[];let tw,th,lx=px,ly=py,acc=0,idle=0;
-  const tsz=()=>{const dp=Math.min(devicePixelRatio||1,2);tw=innerWidth;th=innerHeight;tc.width=tw*dp;tc.height=th*dp;tg.setTransform(dp,0,0,dp,0,0)};tsz();addEventListener('resize',tsz);
-  const COLS=['255,246,224','255,246,224','255,196,92','255,182,39','110,235,200'];
-  const spark=(x,y,vx,vy,big)=>sp.push({x,y,vx,vy,l:0,m:38+Math.random()*40,s:(big?3.8:2)+Math.random()*(big?2.6:2.2),
-   ph:Math.random()*TAU,fr:.25+Math.random()*.35,r:Math.random()*TAU,c:COLS[Math.random()*COLS.length|0]});
-  // a four-point sparkle: tips at 90 degree steps, edges pulled in toward the centre so the points look sharp
-  const star=(x,y,s,r)=>{const q=s*.22;tg.beginPath();tg.moveTo(x+Math.cos(r)*s,y+Math.sin(r)*s);
-   for(let k=0;k<4;k++){const ac=r+k*TAU/4+TAU/8,at=r+(k+1)*TAU/4;tg.quadraticCurveTo(x+Math.cos(ac)*q,y+Math.sin(ac)*q,x+Math.cos(at)*s,y+Math.sin(at)*s)}tg.fill()};
-  addEventListener('pointerdown',()=>{for(let i=0;i<16;i++){const a=i/16*TAU+Math.random()*.3,v=1.5+Math.random()*2.6;spark(px,py,Math.cos(a)*v,Math.sin(a)*v,i%2===0)}});
-  (function f(){tg.clearRect(0,0,tw,th);tg.globalCompositeOperation='lighter';
-   const dx=px-lx,dy=py-ly;let v=Math.hypot(dx,dy);lx=px;ly=py;
-   // a jump this big means the pointer left the window and came back (or a finger landed somewhere new):
-   // no streak across the screen, no sparkles and no sound
-   if(v>140){path.length=0;acc=0;v=0}
-   path.unshift({x:px,y:py});if(path.length>14)path.pop();
-   // comet streak: tapered segments, bright at the head
-   if(v>.5||path.some(p=>p.x!==px||p.y!==py))for(let i=1;i<path.length;i++){const k=1-i/path.length;
-    tg.strokeStyle=`rgba(255,${190+k*50|0},${90+k*130|0},${k*k*.55})`;tg.lineWidth=k*3.2;tg.lineCap='round';
-    tg.beginPath();tg.moveTo(path[i-1].x,path[i-1].y);tg.lineTo(path[i].x,path[i].y);tg.stroke()}
-   // shed sparkles along the way
-   if(v>2&&aimed&&SFX.pt!=='touch')SFX.sparkle(v,px);acc+=v;while(acc>7){acc-=7;const t=Math.random();spark(px-dx*t+(Math.random()-.5)*8,py-dy*t+(Math.random()-.5)*8,-dx*.04+(Math.random()-.5)*.7,-dy*.04+(Math.random()-.5)*.7+.15,Math.random()<.18)}
-   if(v<.5&&aimed&&++idle%22===0){const a=Math.random()*TAU,r=8+Math.random()*10;spark(px+Math.cos(a)*r,py+Math.sin(a)*r,0,-.15,false)}
-   if(sp.length>140)sp.splice(0,sp.length-140);
-   for(let i=sp.length-1;i>=0;i--){const p=sp[i];if(++p.l>p.m){sp.splice(i,1);continue}
-    p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.012;p.r+=.03;
-    const life=1-p.l/p.m,tw2=.55+.45*Math.sin(p.ph+p.l*p.fr),s=p.s*tw2*(.4+.6*life),al=life*(.35+.65*tw2);
-    tg.fillStyle=`rgba(${p.c},${al*.18})`;tg.beginPath();tg.arc(p.x,p.y,s*1.6,0,TAU);tg.fill();
-    tg.fillStyle=`rgba(${p.c},${al})`;star(p.x,p.y,s*1.4,p.r)}
-   tg.globalCompositeOperation='source-over';requestAnimationFrame(f)})()}
  return{dir(t){if(t===dirTxt)return;dirTxt=t;sync()}};
 })();
 
