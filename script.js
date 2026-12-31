@@ -2,8 +2,17 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const B=document.body,root=document.documentElement,TAU=Math.PI*2;
+// one palette for everything: the CSS custom properties are read here, so the canvases and the WebGL shader
+// follow the same colours as the page. (?theme=name previews another palette from styles.css.)
+const TH=(()=>{const q=new URLSearchParams(location.search).get('theme');if(q)root.dataset.theme=q;
+ const cs=getComputedStyle(root),hex=n=>cs.getPropertyValue(n).trim();
+ const rgb=n=>{let h=hex(n).replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+ return{hex,rgb:n=>rgb(n).join(','),vec:n=>'vec3('+rgb(n).map(v=>(v/255).toFixed(3)).join(',')+')'}})();
+const C={bg:TH.rgb('--ink'),fg:TH.rgb('--paper'),code:TH.rgb('--code'),act:TH.rgb('--amber'),
+ fgH:TH.hex('--paper'),codeH:TH.hex('--code'),actH:TH.hex('--amber')};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 $('#year').textContent=new Date().getFullYear();
+{const hm=$('#home'),dp=()=>B.classList.toggle('deep',!!hm&&scrollY>hm.offsetTop+hm.offsetHeight*.6);addEventListener('scroll',dp,{passive:true});dp()}
 const clk=$('#clock'),tick=()=>clk.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' Chennai';tick();setInterval(tick,3e4);
 // email links: the address is put together here, so it never appears as page text
 $$('[data-u]').forEach(a=>a.href='mailto:'+a.dataset.u+'@'+a.dataset.d);
@@ -172,15 +181,15 @@ void main(){
  if(rain>.05)idx=10.+step(.5,h(cell+floor(T*7.)));
  if(wave>.35)idx=10.+step(.5,h(cell+floor(T*20.)));
  float g=texture2D(A,vec2((idx+f.x)/16.,f.y)).r;
- // light theme: warm paper, graphite glyphs, cobalt for code, vermilion for what you do
- vec3 pp=vec3(.957,.949,.929),gp=vec3(.09,.1,.13),co=vec3(.14,.22,1.),vm=vec3(1.,.3,.12),tl=vec3(0.,.52,.72);
- vec3 base=mix(pp,vec3(.925,.918,.898),smoothstep(.2,.9,v));
+ // colours come from the page palette: background, text glyphs, code, and the accent for what you do
+ vec3 pp=${TH.vec('--ink')},gp=${TH.vec('--paper')},co=${TH.vec('--code')},vm=${TH.vec('--amber')},tl=${TH.vec('--code2')};
+ vec3 base=mix(pp,${TH.vec('--ink2')},smoothstep(.2,.9,v));
  vec3 col=mix(base,gp,g*(.025+.075*lvl));
- if(rain>.05)col=mix(base,co,g*(.05+rain*.16));   // falling code is cobalt, like all code on the site
- col=mix(col,vm,g*wave*.6);col=mix(col,co,g*near*.05);   // vermilion is kept for things you do: the click ripple
+ if(rain>.05)col=mix(base,co,g*(.05+rain*.16));   // falling code uses the code colour, like all code on the site
+ col=mix(col,vm,g*wave*.6);col=mix(col,co,g*near*.05);   // the accent is kept for things you do: the click ripple
  vec2 xuv=(fc/D+vec2(0.,S/D*.6-T*7.))/1024.;   // code drifts slowly upward and never leaves gaps
  float xg=texture2D(X,xuv).r;
- // revealed code in a cobalt-to-teal gradient that shifts slowly
+ // revealed code in a gradient between the two code colours that shifts slowly
  vec3 gr=mix(co,tl,clamp(fc.y/R.y+.25*sin(T*.4+fc.x/R.x*3.),0.,1.));
  col=mix(col,mix(base,gr,xg*(.25+.45*lens)),smoothstep(0.,.85,lens)*.9);
  // a clear pocket right under the pointer, so the cursor always sits in front of the code
@@ -281,7 +290,7 @@ const particles=(()=>{
    const dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(aimed&&dd<8100){const k=(1-Math.sqrt(dd)/90)*2.6;const l=Math.sqrt(dd)||1;p.vx+=dx/l*k;p.vy+=dy/l*k}
    p.vx*=.84;p.vy*=.84;p.x+=p.vx;p.y+=p.vy;
    const tw=.75+.25*Math.sin(t*2+p.a*3);
-   ctx.fillStyle=p.am?`rgba(255,79,31,${(1-sc*.85)*tw})`:`rgba(21,22,28,${1-sc*.85})`;   // ink stays solid on the light paper; only the vermilion specks twinkle
+   ctx.fillStyle=p.am?`rgba(${C.act},${(1-sc*.85)*tw})`:`rgba(${C.fg},${1-sc*.85})`;   // text-coloured dots stay solid; only the accent specks twinkle
    ctx.fillRect(p.x,p.y,p.sz*dotS,p.sz*dotS)}
   raf=run?requestAnimationFrame(draw):0}
  new IntersectionObserver(([x])=>{run=x.isIntersecting;if(run&&ready&&!raf)raf=requestAnimationFrame(draw)}).observe(nameC);
@@ -312,7 +321,7 @@ const intro=(()=>{
  // each glyph is drawn once per colour, then stamped with drawImage: far cheaper than fillText for 1800 glyphs a frame
  const SZ=64,SP=new Map();
  const sprite=(c,am)=>{const k=c+am;let s=SP.get(k);if(s)return s;s=document.createElement('canvas');s.width=s.height=SZ;const x=s.getContext('2d');
-  x.font=`400 ${SZ*.68}px "JetBrains Mono",ui-monospace,monospace`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=am===2?'#2a3cff':am?'#ff4f1f':'#15161c';x.fillText(c,SZ/2,SZ/2+2);SP.set(k,s);return s};
+  x.font=`400 ${SZ*.68}px "JetBrains Mono",ui-monospace,monospace`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=am===2?C.codeH:am?C.actH:C.fgH;x.fillText(c,SZ/2,SZ/2+2);SP.set(k,s);return s};
  const P=[];for(let i=0;i<N;i++)P.push({c:i<LINE.length?LINE[i]:GLY[i%GLY.length],am:i<LINE.length?2:Math.random()<.07?1:Math.random()<.08?2:0,   // the typed line and a few glyphs are green (code), a few amber (accent)
   th:Math.random()*TAU,r:.2+Math.random()*1.25,z:Math.random(),
   ga:Math.random()*TAU,gr:Math.pow(Math.random(),.55),j:Math.random()*.3,cx:0,cy:0,tx:0,ty:0,has:false});
@@ -360,7 +369,7 @@ const intro=(()=>{
    g.globalAlpha=Math.min(1,a);g.drawImage(sprite(q.c,am),x-s/2,y-s/2,s,s)}
   g.globalAlpha=1;
   // blinking caret while the line types
-  if(p<.14&&(t*2|0)%2===0){const cw=cs*.62;g.fillStyle='#ff4f1f';g.fillRect(P[0].cx-cw/2+Math.floor(typed)*cw,H*.52-cs*.5,cs*.08+2,cs)}
+  if(p<.14&&(t*2|0)%2===0){const cw=cs*.62;g.fillStyle=C.actH;g.fillRect(P[0].cx-cw/2+Math.floor(typed)*cw,H*.52-cs*.5,cs*.08+2,cs)}
   const st=p<.02?0:p<.14?1:p<.42?2:p<.6?3:p<.86?4:5;
   const tc=Math.floor(typed);if(tc!==lastTyped){if(tc>lastTyped&&tc<=LINE.length)SFX.key();lastTyped=tc}   // a key click per typed character; the drone opens as the intro moves on
   if(st!==stage){if(stage>=0&&st>stage)[null,null,()=>SFX.whoosh(true,1.1),()=>SFX.swell(),()=>SFX.chord(),()=>SFX.whoosh(false,1.3)][st]?.();stage=st;scramble(cap,CAPS[st]);stepEl.textContent=`0${st+1} / 06`}
@@ -486,38 +495,42 @@ const skyReady=(()=>{
  const SNAP={'2026-07-23':1,'2026-08-19':4,'2026-08-26':4,'2026-09-01':1,'2026-09-05':12,'2026-09-17':1,'2026-09-20':5,'2026-10-19':3,'2026-10-20':2,'2026-11-09':2,'2026-11-12':1,'2026-12-07':3,'2026-12-13':6,'2026-12-14':17,'2026-12-15':8,'2026-12-21':9,'2026-12-29':18,'2026-12-30':2};
  days.forEach(d=>d.c=SNAP[d.iso]||0);
  const fmt=d=>new Date(d.t).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
- const mon=days.filter(d=>new Date(d.t).getUTCDate()===1).map(d=>({d,l:new Date(d.t).toLocaleString('en-GB',{timeZone:'UTC',month:'short'})}));
+ // month labels: only months that have started, and never two labels on top of each other at the seam
+ const mon=days.filter(d=>!d.f&&new Date(d.t).getUTCDate()===1).filter((d,i,a)=>!i||d.fr-a[i-1].fr>.04).map(d=>({d,l:new Date(d.t).toLocaleString('en-GB',{timeZone:'UTC',month:'short'})}));
  let A=[],tot=0,W,H,R0,R1,mx=-999,my=-999,hov=null,prog=1,play=0,rip=null,vis=0,raf=0,T0=0,first=1;
- const home=()=>{big.textContent=tot;scramble(sub,'contributions in the last 12 months')};
+ const home=()=>{big.textContent=tot;scramble(sub,'contributions, last 12 months')};
  function stats(){const a=days.filter(d=>!d.f);A=a.filter(d=>d.c);tot=a.reduce((s,d)=>s+d.c,0);let s=0,l=0;a.forEach(d=>{s=d.c?s+1:0;l=Math.max(l,s)});
   $('#s-act').textContent=A.length;$('#s-best').textContent=Math.max(0,...a.map(d=>d.c));$('#s-str').textContent=l;if(!play)home()}
  // offsetWidth, not getBoundingClientRect: the route scales this canvas while flying, and the drawing must not shrink with it
- function size(){const dp=Math.min(devicePixelRatio||1,2);W=cv.offsetWidth;H=cv.offsetHeight;if(!W)return;cv.width=W*dp;cv.height=H*dp;g.setTransform(dp,0,0,dp,0,0);R1=Math.min(W,H)/2-30;R0=R1*.36;
+ function size(){const dp=Math.min(devicePixelRatio||1,2);W=cv.offsetWidth;H=cv.offsetHeight;if(!W)return;cv.width=W*dp;cv.height=H*dp;g.setTransform(dp,0,0,dp,0,0);R1=Math.min(W,H)/2-34;R0=R1*.5;
   days.forEach(d=>{const a=d.fr*TAU-Math.PI/2,q=R0+(R1-R0)*d.r/6;d.a=a;d.x=W/2+Math.cos(a)*q;d.y=H/2+Math.sin(a)*q})}
- const A2='42,60,255',DU='21,22,28';
+ const A2=C.code,DU=C.fg;
  function draw(ts){const dt=Math.min((ts-T0)/1e3||0,.05);T0=ts;const cx=W/2,cy=H/2,tm=ts/1e3;
   // the sweep races (about 1.2 s) through the empty months before the first commit, then slows (about 6 s)
   // from just before it to today, so the replay spends its time where the stars are
   if(play){const k0=A.length?clamp(A[0].fr-.03,0,.9):0;prog+=dt*(prog<k0?k0/1.2:(1-k0)/6);if(prog>=1){prog=1;play=0;home()}}
   if(rip){rip.r+=dt*540;if(rip.r>W*1.2)rip=null}
-  g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle='rgba(21,22,28,.08)';
+  g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle=`rgba(${DU},.07)`;
   for(let r=0;r<7;r++){g.beginPath();g.arc(cx,cy,R0+(R1-R0)*r/6,0,TAU);g.stroke()}
-  g.font='400 10px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(21,22,28,.5)';
+  g.font='500 10px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=`rgba(${DU},.45)`;g.strokeStyle=`rgba(${DU},.25)`;
   mon.forEach(m=>{const a=m.d.a,c=Math.cos(a),s=Math.sin(a);g.fillText(m.l.toUpperCase(),cx+c*(R1+22),cy+s*(R1+22));g.beginPath();g.moveTo(cx+c*(R1+6),cy+s*(R1+6));g.lineTo(cx+c*(R1+12),cy+s*(R1+12));g.stroke()});
   let lit=0,cur=null;
+  // quiet days are tiny dots; the pointer gently pushes them aside
   days.forEach(d=>{if(d.f)return;const on=d.fr<=prog;if(on&&d.c)lit+=d.c;if(on)cur=d;
-   let x=d.x,y=d.y,s=1.3,al=on?.3:.1;const dx=x-mx,dy=y-my,m=Math.hypot(dx,dy);
-   if(m<120){const k=1-m/120;x+=dx/(m||1)*k*16;y+=dy/(m||1)*k*16;s+=k*2.2;al+=k*.5}
-   if(rip){const w=Math.abs(Math.hypot(d.x-rip.x,d.y-rip.y)-rip.r);if(w<46){const k=1-w/46;s+=k*3;al+=k*.7}}
+   let x=d.x,y=d.y,s=1.1,al=on?.18:.06;const dx=x-mx,dy=y-my,m=Math.hypot(dx,dy);
+   if(m<100){const k=1-m/100;x+=dx/(m||1)*k*10;y+=dy/(m||1)*k*10;s+=k*1.2;al+=k*.3}
+   if(rip){const w=Math.abs(Math.hypot(d.x-rip.x,d.y-rip.y)-rip.r);if(w<40){const k=1-w/40;s+=k*2;al+=k*.5}}
    d.px=x;d.py=y;if(!d.c){g.fillStyle=`rgba(${DU},${Math.min(al,1)})`;g.beginPath();g.arc(x,y,s,0,TAU);g.fill()}});
-  g.beginPath();let st=0;A.forEach(d=>{if(d.fr>prog)return;st?g.lineTo(d.px,d.py):g.moveTo(d.px,d.py);st=1});g.strokeStyle='rgba(42,60,255,.35)';g.stroke();
-  A.forEach(d=>{if(d.fr>prog)return;const fl=play?Math.max(0,1-(prog-d.fr)*9):0,r=3+Math.sqrt(d.c)*2.6+Math.sin(tm*2+d.w)*.5+fl*5+(hov===d?3:0);
-   const gr=g.createRadialGradient(d.px,d.py,0,d.px,d.py,r*4);gr.addColorStop(0,`rgba(${A2},.6)`);gr.addColorStop(1,`rgba(${A2},0)`);
-   g.fillStyle=gr;g.beginPath();g.arc(d.px,d.py,r*4,0,TAU);g.fill();g.fillStyle='#2a3cff';g.beginPath();g.arc(d.px,d.py,r,0,TAU);g.fill();
-   if(fl>0){g.strokeStyle=`rgba(${A2},${fl})`;g.beginPath();g.arc(d.px,d.py,r+(1-fl)*40,0,TAU);g.stroke()}});
+  // one thin line joins the active days in order
+  g.beginPath();let st=0;A.forEach(d=>{if(d.fr>prog)return;st?g.lineTo(d.px,d.py):g.moveTo(d.px,d.py);st=1});g.strokeStyle=`rgba(${A2},.3)`;g.lineWidth=1;g.stroke();
+  // active days: solid dots sized by commits (capped so busy weeks don't merge), each with a thin halo ring
+  A.forEach(d=>{if(d.fr>prog)return;const fl=play?Math.max(0,1-(prog-d.fr)*9):0,h=hov===d,r=Math.min(2.2+Math.sqrt(d.c)*1.3,7.5)+fl*3;
+   g.fillStyle=h?C.actH:C.codeH;g.beginPath();g.arc(d.px,d.py,r,0,TAU);g.fill();
+   g.strokeStyle=h?`rgba(${C.act},.6)`:`rgba(${A2},.28)`;g.beginPath();g.arc(d.px,d.py,r+3.5+(h?2:0),0,TAU);g.stroke();
+   if(fl>0){g.strokeStyle=`rgba(${A2},${fl*.8})`;g.beginPath();g.arc(d.px,d.py,r+(1-fl)*26,0,TAU);g.stroke()}});
   if(play){const a=prog*TAU-Math.PI/2;
-   if(g.createConicGradient){const cg=g.createConicGradient(a-.9,cx,cy);cg.addColorStop(0,`rgba(${A2},0)`);cg.addColorStop(.14,`rgba(${A2},.16)`);cg.addColorStop(.1401,`rgba(${A2},0)`);g.fillStyle=cg;g.beginPath();g.arc(cx,cy,R1+10,0,TAU);g.fill()}
-   g.strokeStyle=`rgba(${A2},.85)`;g.lineWidth=1.5;g.beginPath();g.moveTo(cx+Math.cos(a)*R0*.7,cy+Math.sin(a)*R0*.7);g.lineTo(cx+Math.cos(a)*(R1+10),cy+Math.sin(a)*(R1+10));g.stroke();
+   if(g.createConicGradient){const cg=g.createConicGradient(a-.9,cx,cy);cg.addColorStop(0,`rgba(${A2},0)`);cg.addColorStop(.14,`rgba(${A2},.1)`);cg.addColorStop(.1401,`rgba(${A2},0)`);g.fillStyle=cg;g.beginPath();g.arc(cx,cy,R1+10,0,TAU);g.fill()}
+   g.strokeStyle=`rgba(${A2},.7)`;g.lineWidth=1;g.beginPath();g.moveTo(cx+Math.cos(a)*R0*.92,cy+Math.sin(a)*R0*.7);g.lineTo(cx+Math.cos(a)*(R1+10),cy+Math.sin(a)*(R1+10));g.stroke();
    big.textContent=lit;if(cur&&cur!==play.last){play.last=cur;sub.textContent=fmt(cur);if(cur.c&&play.u)SFX.star(cur.c)}}
   raf=vis?requestAnimationFrame(draw):0}
  // user is true when you asked for the replay (button or Space); only then do the stars plink as they light up
@@ -543,7 +556,7 @@ const skyReady=(()=>{
    9. Repos in orbit. Planets are repos, moons are their key ideas.
       Positions are a circle squashed into an ellipse (a tilted orbit), with size, colour and opacity from depth (far planets fade into the paper).
    ========================================================= */
-const LANG={JavaScript:'#e9a00b',TypeScript:'#5b4bff',Python:'#0f9f86',HTML:'#ff4f1f',Markdown:'#8a8fa3'};
+const LANG={JavaScript:TH.hex('--l-js'),TypeScript:TH.hex('--l-ts'),Python:TH.hex('--l-py'),HTML:TH.hex('--l-html'),Markdown:TH.hex('--l-md')};
 const REPOS=[
  {n:'QuantumTwin',r:'Quantum-safe-twin-link',c:'HTML',l:'JavaScript, Three.js',big:1,d:'An industrial digital twin for quantum-safe communication: run BB84, B92 and E91 key distribution, add noise or an eavesdropper, and watch a security agent reroute keys. Built for the Quantum-Learn-A-Thon final round.',k:['3D plant twin','BB84, B92 and E91','Spots eavesdroppers by QBER','Trusted-node key relay','QRNG with statistical tests']},
  {n:'Agentic Circuit Lab',r:'quantum_learn_a_thon',c:'Python',l:'Python, Qiskit, JS',big:1,d:'A 3D lab where an AI agent plans, builds, simulates and fixes quantum circuits, with every answer checked by Qiskit. My Track 08 entry for the Quantum-Learn-A-Thon.',k:['Plan, simulate, refine','SWAP routing, fewer CNOTs','Qiskit and Aer cross-checks','QAOA for factory IoT channels','Gemini, then Grok, then rules']},
@@ -605,17 +618,17 @@ const orbitReady=(()=>{
     m.el.style.transform=`translate(${mx}px,${my}px)`;m.el.style.zIndex=(Math.round(100+z*90)+(i===sel?200:0))+(Math.sin(ma)>0?1:-1)+(show?60:0);
     m.el.classList.toggle('lab',show&&lab>.6);m.el.style.opacity=sel>=0&&!show?0:1})});
   fg.clearRect(0,0,W,H);
-  ST.forEach(q=>{fg.fillStyle=`rgba(21,22,28,${(.5*q.a*(.55+.45*Math.sin(t*q.w+q.p))).toFixed(3)})`;fg.fillRect(q.x*W,q.y*H,q.s,q.s)});
+  ST.forEach(q=>{fg.fillStyle=`rgba(${C.fg},${(.5*q.a*(.55+.45*Math.sin(t*q.w+q.p))).toFixed(3)})`;fg.fillRect(q.x*W,q.y*H,q.s,q.s)});
   const dir=rot>=prevRot?1:-1;prevRot=rot;
   B2.forEach((b,i)=>{const R=(b.ring?RO:RI)*grow(i),a0=b.a0+rot*(b.ring?1:1.55),col=LANG[b.r.c],dim=sel>=0&&i!==sel?.15:1;fg.lineWidth=b.r.big?2.2:1.5;
    for(let k=0;k<26;k++){const a1=a0-dir*k*.03,a2=a1-dir*.03,[x1,y1]=P(cx+Math.cos(a1)*R,cy+Math.sin(a1)*R*TI),[x2,y2]=P(cx+Math.cos(a2)*R,cy+Math.sin(a2)*R*TI);
     fg.strokeStyle=hexA(col,(1-k/26)*.6*dim);fg.beginPath();fg.moveTo(x1,y1);fg.lineTo(x2,y2);fg.stroke()}});
   const TXT=' rtsamthomas-ux · 10 public repos ·',rr=(mob?64:86)*zoom;
-  fg.font=`400 ${Math.round(10*Math.min(zoom,1.4))}px "JetBrains Mono",monospace`;fg.fillStyle=sel>=0?'rgba(21,22,28,.2)':'rgba(21,22,28,.6)';fg.textAlign='center';fg.textBaseline='middle';
+  fg.font=`400 ${Math.round(10*Math.min(zoom,1.4))}px "JetBrains Mono",monospace`;fg.fillStyle=`rgba(${C.fg},${sel>=0?.2:.6})`;fg.textAlign='center';fg.textBaseline='middle';
   for(let k=0;k<TXT.length;k++){const a=k/TXT.length*TAU+t*.22;fg.save();fg.translate(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr);fg.rotate(a+Math.PI/2);fg.fillText(TXT[k],0,0);fg.restore()}
   const bi=sel>=0?sel:hov;
-  if(bi>=0){const b=B2[bi],[x2,y2]=P(b.wx,b.wy);fg.strokeStyle='rgba(255,79,31,.5)';fg.lineWidth=1;fg.setLineDash([3,6]);fg.beginPath();fg.moveTo(sx,sy);fg.lineTo(x2,y2);fg.stroke();fg.setLineDash([]);
-   for(let k=0;k<4;k++){const u=(t*.55+k/4)%1;fg.fillStyle='#ff4f1f';fg.fillRect(lerp(sx,x2,u)-2,lerp(sy,y2,u)-2,4,4)}
+  if(bi>=0){const b=B2[bi],[x2,y2]=P(b.wx,b.wy);fg.strokeStyle=`rgba(${C.act},.5)`;fg.lineWidth=1;fg.setLineDash([3,6]);fg.beginPath();fg.moveTo(sx,sy);fg.lineTo(x2,y2);fg.stroke();fg.setLineDash([]);
+   for(let k=0;k<4;k++){const u=(t*.55+k/4)%1;fg.fillStyle=C.actH;fg.fillRect(lerp(sx,x2,u)-2,lerp(sy,y2,u)-2,4,4)}
    for(let k=0;k<3;k++){const u=(t*.45+k/3)%1,rad=26+u*(sel>=0?190:90);fg.strokeStyle=hexA(LANG[b.r.c],(1-u)*.55);fg.beginPath();fg.ellipse(x2,y2,rad,rad*.62,0,0,TAU);fg.stroke()}}
   raf=vis||Math.abs(zoom-tZ)>.01?requestAnimationFrame(frame):0}
  function open(i){if(i>=0&&i!==sel)SFX.fly(i);else if(i<0&&sel>=0)SFX.back();sel=i;B2.forEach((b,k)=>b.el.classList.toggle('sel',k===i));box.classList.toggle('focus',i>=0);
@@ -660,8 +673,8 @@ $$('.cl a').forEach(a=>{const side=e=>{const r=a.getBoundingClientRect();a.style
  function ring(t){const dp=Math.min(devicePixelRatio||1,2),S=lc.offsetWidth;if(lc.width!==Math.round(S*dp)){lc.width=lc.height=Math.round(S*dp)}lg.setTransform(dp,0,0,dp,0,0);lg.clearRect(0,0,S,S);
   const R=S*.42,lit=shown*NG;lg.textAlign='center';lg.textBaseline='middle';lg.font=`400 ${Math.max(9,S*.045)}px "JetBrains Mono",monospace`;
   for(let i=0;i<NG;i++){const a=i/NG*TAU-Math.PI/2;if(i>=lit&&Math.random()<.04)bits[i]=bits[i]==='0'?'1':'0';
-   const on=i<lit,head=on&&i>=lit-1;lg.fillStyle=head?'#ff4f1f':on?'#15161c':'rgba(21,22,28,.16)';
-   lg.save();lg.translate(S/2+Math.cos(a)*R,S/2+Math.sin(a)*R);lg.rotate(a+Math.PI/2);if(head){lg.shadowColor='rgba(255,79,31,.6)';lg.shadowBlur=10}lg.fillText(bits[i],0,0);lg.restore()}}
+   const on=i<lit,head=on&&i>=lit-1;lg.fillStyle=head?C.actH:on?C.fgH:`rgba(${C.fg},.16)`;
+   lg.save();lg.translate(S/2+Math.cos(a)*R,S/2+Math.sin(a)*R);lg.rotate(a+Math.PI/2);if(head){lg.shadowColor=`rgba(${C.act},.6)`;lg.shadowBlur=10}lg.fillText(bits[i],0,0);lg.restore()}}
  // start gate: when loading is done the ring lifts and "Run sam.exe" appears. Pressing it (or Enter) is the
  // click the browser needs before it allows sound; "enter without sound" goes in silently
  const enter=$('#ld-enter'),quiet=$('#ld-quiet');let opened=false;
