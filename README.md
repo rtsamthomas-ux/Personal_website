@@ -2,28 +2,28 @@
 
 A personal portfolio built with plain HTML, CSS and JavaScript. It opens with a scroll-driven intro, turns a year of GitHub commits into a star map, and shows my LeetCode progress and selected projects.
 
-**Live site:** (https://knowaboutme-beta.vercel.app/)
+**Live site:** (https://samthomas.vercel.app/)
 
 ## What's inside
 
 - **Loader:** a ring of 0s and 1s that lights up with real loading progress (fonts, WebGL, data, page load). When it is full, a "Run sam.exe" button appears (or press Enter); pressing it switches sound on and the loader opens like an aperture. "Enter without sound" goes in silently.
 - **Scroll intro:** a line of code types out, shatters into a tunnel of glyphs, swirls into a galaxy, settles into my name, and the camera dives through the O. It is driven by scroll, so it also plays backwards.
-- **Code background:** a WebGL shader that draws the screen as a grid of characters, with falling streams of 0s and 1s, a soft green glow around the cursor that reveals real source code and fades behind it like a trail, and a ripple on every click. Falls back to a gradient without WebGL.
+- **Code background:** a WebGL shader that draws the screen as a grid of characters, with falling streams of 0s and 1s, a soft cobalt glow around the cursor that reveals real source code and fades behind it like a trail, and a ripple on every click. Falls back to a gradient without WebGL.
 - **Particle name:** "Sam Thomas" drawn in particles that burst out of the loader, dodge the cursor and drift apart as you scroll.
 - **The route:** on wide screens, About, Outside class, LeetCode and Commit sky sit on a 2 by 2 map. Scrolling flies the camera right, down, then left, pulling back mid-flight to show the route. A minimap jumps between panels. Phones and reduced-motion get a normal vertical page.
 - **Commit sky:** my last 12 months of GitHub contributions drawn on a canvas. Hover, click for a ripple, `Space` to replay, arrow keys to step through active days.
 - **LeetCode wall:** 100 tiles, one per solved problem, coloured by difficulty.
 - **Repos in orbit:** every public project is a planet and its key ideas are moons. Planets are born from the sun, leave comet tails, and a data beam links the sun to the one you hover. Drag to spin, pick a planet to fly in and read its details.
-- **Cursor and buttons:** a targeting reticle that snaps around anything clickable, live coordinates, a stardust tail of twinkling sparkles, magnetic buttons, labels that decode on hover and direction-aware fills.
-- **Sound:** every sound is synthesized live with the Web Audio API (no audio files), all in one scale so nothing clashes: a quiet drone that opens up as you scroll, ticks on hover, a tock on click, glassy tinkles from the sparkle tail, typing and whooshes in the intro, marimba notes on the LeetCode wall, sonar pings in the commit sky and a bell when you fly to a planet. It is on by default and starts on your first click, tap or key press (browsers block sound before that). The toggle in the header (bottom-right on phones) turns it off and remembers that choice.
-- **Colour roles:** green is code, amber is anything you do (cursor, clicks, buttons), violet and white are the calm background.
+- **Cursor and buttons:** a targeting reticle that snaps around anything clickable, live coordinates, magnetic buttons, labels that decode on hover and direction-aware fills.
+- **Sound:** every sound is synthesized live with the Web Audio API (no audio files) and kept small and quiet, like a well-made app: a soft tick on hover, a crisp click on buttons and links, key clicks and an airy sweep in the intro, soft mallet notes on the LeetCode wall, a sonar ping in the commit sky and a chime when you fly to a planet. Scrolling and clicks on empty space are silent. It is on by default and starts on your first click, tap or key press (browsers block sound before that). The toggle in the header (bottom-right on phones) turns it off and remembers that choice.
+- **Colour roles:** a light paper background with graphite text; cobalt is code (the reveal under the cursor, commits, Easy problems), vermilion is anything you do (cursor, clicks, highlights), ink-black is for buttons and the active nav.
 - **Care for people:** responsive layout, keyboard focus styles, a skip link, and reduced-motion support.
 
 ## Tech
 
 - HTML, CSS and vanilla JavaScript. No framework and no build step.
-- WebGL for the background; Canvas 2D for the name, commit sky and cursor sparks; Web Audio for sound.
-- Fonts: Anybody (headings, a variable-width font), Chakra Petch (body) and Major Mono Display (labels) from Google Fonts.
+- WebGL for the background; Canvas 2D for the name, commit sky and loader; Web Audio for sound.
+- Fonts: Anybody (headings, a variable-width font), Instrument Sans (body) and JetBrains Mono (labels and numbers) from Google Fonts.
 - Live contribution data comes from a public GitHub contributions API. If it can't be reached, the page falls back to a saved snapshot.
 
 ## Run it locally
