@@ -505,7 +505,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
    7. LeetCode wall: 89 tiles, one per solved problem (81 easy, 7 medium, 1 hard)
    ========================================================= */
 const wall=$('#wall'),tiles=[];
-for(let i=0;i<89;i++){const t=document.createElement('i');t.className='t '+(i<81?'e':i<88?'m':'h');t.style.setProperty('--i',i);wall.append(t);tiles.push(t)}
+for(let i=0;i<100;i++){const t=document.createElement('i');t.className='t '+(i<88?'e':i<98?'m':'h');t.style.setProperty('--i',i);wall.append(t);tiles.push(t)}
 let wallHit=-1;
 wall.addEventListener('pointermove',e=>{const h=tiles.indexOf(e.target);if(h>=0&&h!==wallHit&&e.pointerType!=='touch')SFX.tile(h,e.clientX);wallHit=h;if(RM)return;tiles.forEach(t=>{const r=t.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);t.style.scale=1+Math.max(0,1-d/120)*.6})});
 wall.addEventListener('pointerleave',()=>tiles.forEach(t=>t.style.scale=''));
@@ -520,10 +520,12 @@ const GL='░▒▓█';
 const scramble=(el,txt)=>{if(RM){el.textContent=txt;return}clearInterval(el._t);let i=0;el._t=setInterval(()=>{el.textContent=[...txt].map((c,k)=>k<i||c===' '?c:GL[Math.random()*4|0]).join('');if((i+=2)>txt.length+2){clearInterval(el._t);el.textContent=txt}},22)};
 const skyReady=(()=>{
  const cv=$('#orrery'),g=cv.getContext('2d'),big=$('#o-big'),sub=$('#o-sub');
- const S=Date.UTC(2025,11,7),D=864e5,now=Date.now();
+ // the window always ends this week: it starts on the Sunday 52 weeks before the current one
+ const D=864e5,now=Date.now(),td=Math.floor(now/D)*D,S=td-new Date(td).getUTCDay()*D-52*7*D;
  const days=[];for(let w=0;w<53;w++)for(let r=0;r<7;r++){const t=S+(w*7+r)*D;days.push({w,r,c:0,t,f:t>now,iso:new Date(t).toISOString().slice(0,10),fr:(w+r/7)/53})}
- // snapshot read from the GitHub graph: [week, weekday, count]. Replaced by live data when the API answers.
- [[32,4,1],[36,3,4],[37,3,4],[38,2,1],[38,6,12],[40,4,1],[41,0,5],[45,1,1],[48,1,1],[48,4,1]].forEach(([w,r,c])=>days[w*7+r].c=c);
+ // snapshot of my GitHub contributions by date (taken 31 December 2026), used until the live API answers
+ const SNAP={'2026-07-23':1,'2026-08-19':4,'2026-08-26':4,'2026-09-01':1,'2026-09-05':12,'2026-09-17':1,'2026-09-20':5,'2026-10-19':3,'2026-10-20':2,'2026-11-09':2,'2026-11-12':1,'2026-12-07':3,'2026-12-13':6,'2026-12-14':17,'2026-12-15':8,'2026-12-21':9,'2026-12-29':18,'2026-12-30':2};
+ days.forEach(d=>d.c=SNAP[d.iso]||0);
  const fmt=d=>new Date(d.t).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
  const mon=days.filter(d=>new Date(d.t).getUTCDate()===1).map(d=>({d,l:new Date(d.t).toLocaleString('en-GB',{timeZone:'UTC',month:'short'})}));
  let A=[],tot=0,W,H,R0,R1,mx=-999,my=-999,hov=null,prog=1,play=0,rip=null,vis=0,raf=0,T0=0,first=1;
@@ -582,15 +584,18 @@ const skyReady=(()=>{
    ========================================================= */
 const LANG={JavaScript:'#ffb627',TypeScript:'#9d8bff',Python:'#2dd4a8',HTML:'#ff7a8a',Markdown:'#a9b0d8'};
 const REPOS=[
+ {n:'QuantumTwin',r:'Quantum-safe-twin-link',c:'HTML',l:'JavaScript, Three.js',big:1,d:'An industrial digital twin for quantum-safe communication: run BB84, B92 and E91 key distribution, add noise or an eavesdropper, and watch a security agent reroute keys. Built for the Quantum-Learn-A-Thon final round.',k:['3D plant twin','BB84, B92 and E91','Spots eavesdroppers by QBER','Trusted-node key relay','QRNG with statistical tests']},
+ {n:'Agentic Circuit Lab',r:'quantum_learn_a_thon',c:'Python',l:'Python, Qiskit, JS',big:1,d:'A 3D lab where an AI agent plans, builds, simulates and fixes quantum circuits, with every answer checked by Qiskit. My Track 08 entry for the Quantum-Learn-A-Thon.',k:['Plan, simulate, refine','SWAP routing, fewer CNOTs','Qiskit and Aer cross-checks','QAOA for factory IoT channels','Gemini, then Grok, then rules']},
+ {n:'TrueYield',r:'TrueYield',c:'Python',l:'FastAPI, SQLite',big:1,d:'A farm-to-factory-to-kitchen web app for a small agro-processing unit: farmers see how every price is worked out, and shoppers can trace each jar back to the farm. It grew out of my Agro Industry Manager console app.',k:['Fair-price engine','Farm-to-kitchen trace','Material requests and faults','Assistant over live data','No front-end build step']},
  {n:'RAS-VITC Intelligence',r:'ras-vitc-ai',c:'JavaScript',l:'JavaScript, Node',big:1,d:'A chapter knowledge assistant that answers from curated public sources with numbered citations, and refuses questions it cannot verify.',k:['Hybrid keyword + embedding search','Numbered source citations','Refuses what it can’t verify','Model fallback and rate limits','41-question retrieval eval']},
  {n:'IEEE RAS website',r:'ras-web',c:'TypeScript',l:'Next.js, Three.js',big:1,d:'An unofficial concept site for IEEE RAS built from public information, with an interactive 3D robot arm.',k:['3D robot arm in Three.js','Inverse kinematics','Pick-and-place blocks','Light and dark themes','90+ verified links']},
- {n:'Clean Grid',r:'Clean-Grid',c:'HTML',l:'React, Leaflet',big:1,d:'An interactive Chennai mobility prototype that maps metro routes, congestion hotspots, commuter choices and delivery clusters.',k:['Metro network map','Congestion hotspots','Commuter route ideas','Delivery consolidation','Simulated city data']},
- {n:'Habit Harbor',r:'Habit_Harbor---Daily_Planner_and_Habit_Tracker',c:'TypeScript',l:'TypeScript, PWA',big:1,d:'An offline-ready, local-first planner for habits, goals, diary notes and weekly progress.',k:['Recurring habits and streaks','Time goals with a timer','Diary and reflections','Works offline as a PWA','JSON backup and restore']},
+ {n:'The Breach Files',r:'breach-files-investigation-platform',c:'TypeScript',l:'TypeScript, Supabase',d:'The platform behind The Breach Files, a five-stage cybersecurity investigation challenge run for IEEE WIE and the IEEE Student Branch on 30 December 2026.',k:['Five investigation stages','Admin response review','Server-checked admin role','Scoring breakdowns']},
+ {n:'Clean Grid',r:'Clean-Grid',c:'HTML',l:'React, Leaflet',d:'An interactive Chennai mobility prototype that maps metro routes, congestion hotspots, commuter choices and delivery clusters.',k:['Metro network map','Congestion hotspots','Commuter route ideas','Delivery consolidation','Simulated city data']},
+ {n:'Habit Harbor',r:'Habit_Harbor---Daily_Planner_and_Habit_Tracker',c:'TypeScript',l:'TypeScript, PWA',d:'An offline-ready, local-first planner for habits, goals, diary notes and weekly progress.',k:['Recurring habits and streaks','Time goals with a timer','Diary and reflections','Works offline as a PWA','JSON backup and restore']},
  {n:'RAS Connect',r:'ras-connect',c:'HTML',l:'HTML, CSS, JS',d:'A digital experience concept for the IEEE RAS VIT Chennai student chapter.',k:['CSS and SVG orbital hero','Robotics domain sections','Project architecture modals','No framework']},
- {n:'Breach Files',r:'breach-files-investigation-platform',c:'TypeScript',l:'TypeScript, Supabase',d:'An investigation challenge platform where participants work through stages and admins review their answers.',k:['Staged investigation flow','Admin response review','Server-checked admin role','Scoring breakdowns']},
  {n:'Automotive Parts Logistics',r:'AUTOMOTIVE-PARTS-LOGISTICS',c:'Python',l:'Python, MySQL',d:'A console ordering prototype connecting customers, a parts catalogue, vehicle-aware pricing, orders and payments to MySQL.',k:['Customer records','Parts catalogue','Vehicle-aware pricing','Orders stored in MySQL']},
- {n:'Agro Industry Manager',r:'AGRO-BASED-INDUSTRIAL-MANAGEMENT',c:'Python',l:'Python',d:'A console app for an agro-industry business with separate flows for customers, workers and admins.',k:['Customer, worker, admin roles','Product categories','Bills and payment choice']},
- {n:'This portfolio',r:'Personal_website',c:'JavaScript',l:'HTML, CSS, JS',d:'The site you are on: plain HTML, CSS and JavaScript, no framework and no build step.',k:['WebGL fluid background','Commit star map','Repos in orbit','No build step']},
+ {n:'Agro Industry Manager',r:'AGRO-BASED-INDUSTRIAL-MANAGEMENT',c:'Python',l:'Python',d:'A console app for an agro-industry business with separate flows for customers, workers and admins. TrueYield grew out of it.',k:['Customer, worker, admin roles','Product categories','Bills and payment choice']},
+ {n:'This portfolio',r:'Personal_website',c:'JavaScript',l:'HTML, CSS, JS',d:'The site you are on: plain HTML, CSS and JavaScript, no framework and no build step.',k:['WebGL code background','Commit star map','Repos in orbit','Synthesized sound']},
  {n:'Zero to First Commit',r:'zero-to-first-commit',c:'Markdown',l:'Markdown, Git',d:'My first GitHub repository, from a Zero to First Commit workshop on Git basics.',k:['First commit','Stage, commit, push','Git workflow basics']}
 ];
 const orbitReady=(()=>{
@@ -686,7 +691,7 @@ $$('.cl a').forEach(a=>{const side=e=>{const r=a.getBoundingClientRect();a.style
  if(RM){finish();return}
  const loaded=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}));
  const fonts=document.fonts?Promise.all([document.fonts.load('800 100px Anybody'),document.fonts.load('400 20px "Major Mono Display"'),document.fonts.load('400 16px "Chakra Petch"'),document.fonts.ready]):Promise.resolve();
- const tasks=[['fetch fonts',fonts],['boot the code field',fluidReady],['map a year of commits',skyReady],['place 10 repos in orbit',orbitReady],['render page',loaded]];
+ const tasks=[['fetch fonts',fonts],['boot the code field',fluidReady],['map a year of commits',skyReady],['place 13 repos in orbit',orbitReady],['render page',loaded]];
  let done=0;tasks.forEach(([t,p],i)=>{const li=document.createElement('li');li.textContent=t;li.style.animationDelay=i*.12+'s';log.append(li);
   Promise.resolve(p).catch(()=>{}).then(()=>{li.classList.add('ok');done++})});
  const NG=72,bits=Array.from({length:NG},()=>Math.random()<.5?'0':'1');

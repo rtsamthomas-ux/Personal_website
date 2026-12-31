@@ -12,7 +12,7 @@ A personal portfolio built with plain HTML, CSS and JavaScript. It opens with a 
 - **Particle name:** "Sam Thomas" drawn in particles that burst out of the loader, dodge the cursor and drift apart as you scroll.
 - **The route:** on wide screens, About, Outside class, LeetCode and Commit sky sit on a 2 by 2 map. Scrolling flies the camera right, down, then left, pulling back mid-flight to show the route. A minimap jumps between panels. Phones and reduced-motion get a normal vertical page.
 - **Commit sky:** my last 12 months of GitHub contributions drawn on a canvas. Hover, click for a ripple, `Space` to replay, arrow keys to step through active days.
-- **LeetCode wall:** 89 tiles, one per solved problem, coloured by difficulty.
+- **LeetCode wall:** 100 tiles, one per solved problem, coloured by difficulty.
 - **Repos in orbit:** every public project is a planet and its key ideas are moons. Planets are born from the sun, leave comet tails, and a data beam links the sun to the one you hover. Drag to spin, pick a planet to fly in and read its details.
 - **Cursor and buttons:** a targeting reticle that snaps around anything clickable, live coordinates, a stardust tail of twinkling sparkles, magnetic buttons, labels that decode on hover and direction-aware fills.
 - **Sound:** every sound is synthesized live with the Web Audio API (no audio files), all in one scale so nothing clashes: a quiet drone that opens up as you scroll, ticks on hover, a tock on click, glassy tinkles from the sparkle tail, typing and whooshes in the intro, marimba notes on the LeetCode wall, sonar pings in the commit sky and a bell when you fly to a planet. It is on by default and starts on your first click, tap or key press (browsers block sound before that). The toggle in the header (bottom-right on phones) turns it off and remembers that choice.
@@ -50,8 +50,8 @@ apple-touch-icon.png  home-screen icon
 ## Updating the content
 
 - **GitHub username:** change it in the `fetch(...)` URL near the end of `script.js`.
-- **Snapshot data:** the `[week, weekday, count]` list in `script.js` is used when live data isn't available.
-- **LeetCode numbers:** edit the `data-n` values and difficulty bars in `index.html`, and the tile counts (81 Easy, 7 Medium, 1 Hard) in `script.js`.
+- **Snapshot data:** the `SNAP` list of dates and counts in `script.js` is used when live data isn't available.
+- **LeetCode numbers:** edit the `data-n` values and difficulty bars in `index.html`, and the tile counts (88 Easy, 10 Medium, 2 Hard) in `script.js`.
 - **Projects:** each project is one `<article class="row">` in `index.html`.
 
 ## Deploy
